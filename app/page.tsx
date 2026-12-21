@@ -4,12 +4,13 @@ import { AboutText } from "@/components/about-text";
 import { GalleryStrip } from "@/components/gallery-strip";
 import { GithubGrid } from "@/components/github-grid";
 import { ProjectList } from "@/components/project-list";
-import { ExperienceList, SectionHead, SiteFooter } from "@/components/shared";
+import { AchievementList, ExperienceList, SectionHead, SiteFooter } from "@/components/shared";
 import { CountUp } from "@/components/effects/count-up";
 import { DitherMesh } from "@/components/effects/dither-mesh";
 import { PixelAvatar } from "@/components/effects/pixel-avatar";
 import { PixelMotif } from "@/components/effects/pixel-motif";
 import {
+  achievements,
   about,
   certification,
   featured,
@@ -151,6 +152,11 @@ export default function Home() {
           <section className="mt-20 scroll-mt-24" id="experience">
             <SectionHead title="Experience" />
             <ExperienceList />
+          </section>
+
+          <section className="mt-16 scroll-mt-24" id="achievements">
+            <SectionHead meta={String(achievements.length).padStart(2, "0")} title="Achievements" />
+            <AchievementList />
           </section>
 
           <section className="mt-20 scroll-mt-24" id="projects">

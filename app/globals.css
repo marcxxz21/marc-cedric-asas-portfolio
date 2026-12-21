@@ -12,9 +12,11 @@
   --faint: #8f8a82;
   --line: #e4e1db;
   --accent: #2f6f5e;
-  --cloud: #ffffff;
-  --cloud-shade: #e6eaef;
-  --cloud-edge: #cfd6de;
+  --cloud-rim: #ffffff;
+  --cloud: #fbfcfd;
+  --cloud-mid: #eef1f5;
+  --cloud-shade: #dde3ea;
+  --cloud-edge: #cdd5de;
 }
 
 html[data-theme="dark"] {
@@ -27,9 +29,11 @@ html[data-theme="dark"] {
   --faint: #7a766f;
   --line: #292826;
   --accent: #7cc4ad;
-  --cloud: #1b1b1a;
-  --cloud-shade: #20201f;
-  --cloud-edge: #2a2a28;
+  --cloud-rim: #4a4d54;
+  --cloud: #303237;
+  --cloud-mid: #26282c;
+  --cloud-shade: #1e1f22;
+  --cloud-edge: #3a3d43;
 }
 
 html {
@@ -226,22 +230,20 @@ html:not([data-theme="dark"]) .starfield {
   position: fixed;
   inset: auto 0 0;
   z-index: 0;
-  height: 32vh;
+  height: 55vh;
   pointer-events: none;
   overflow: hidden;
 }
-.cloud-strip {
-  position: absolute;
-  inset: 0;
+.pixel-clouds canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
   image-rendering: pixelated;
-  background-repeat: repeat-x;
-  background-position: 0 100%;
-  animation: cloud-drift linear infinite;
+  opacity: 0;
+  transition: opacity 900ms ease;
 }
-@keyframes cloud-drift {
-  to {
-    background-position: calc(var(--tile) * -1) 100%;
-  }
+.pixel-clouds canvas.is-ready {
+  opacity: 1;
 }
 
 /* Stars belong to the night sky only; they fade out at sunrise. */
@@ -381,9 +383,6 @@ html[data-theme="dark"] .bezel-inner {
   .click-burst {
     display: none;
   }
-  .cloud-strip {
-    animation: none;
-  }
 }
 
 /* The pixel mesh fades into the card on its left edge. */
@@ -460,4 +459,11 @@ html[data-theme="dark"] .bezel-inner {
 }
 .stack-card:active {
   transition-duration: 150ms;
+}
+
+/* On the dark theme, a logo with black parts sits on a small white disc. */
+html[data-theme="dark"] .logo-backing {
+  border-radius: 9999px;
+  background: #fff;
+  padding: 5px;
 }

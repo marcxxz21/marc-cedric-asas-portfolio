@@ -2,8 +2,8 @@ import { ArrowLeft, EnvelopeSimple } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PhotoStack } from "@/components/photo-stack";
-import { ExperienceList, SectionHead, SiteFooter } from "@/components/shared";
-import { about, aboutPhotos, profile } from "@/lib/portfolio-data";
+import { AchievementList, ExperienceList, SectionHead, SiteFooter } from "@/components/shared";
+import { about, aboutPhotos, achievements, profile } from "@/lib/portfolio-data";
 
 export const metadata: Metadata = {
   title: `About · ${profile.name}`,
@@ -47,6 +47,11 @@ export default function AboutPage() {
       <section className="mt-20">
         <SectionHead title="Experience" />
         <ExperienceList />
+      </section>
+
+      <section className="mt-16 scroll-mt-24" id="achievements">
+        <SectionHead meta={String(achievements.length).padStart(2, "0")} title="Achievements" />
+        <AchievementList />
       </section>
 
       <SiteFooter />

@@ -152,14 +152,24 @@ export const experience = [
     role: "Engineering Consultant (Data & GenAI)",
     company: "Thinking Machines",
     period: "2026 to Present",
+    logo: "/images/logos/tm.svg",
     detail: "Data engineering and GenAI work."
   },
   {
     role: "BS Applied Physics",
     company: "University of the Philippines",
     period: "Graduated 2026",
+    logo: "/images/logos/up.png",
     detail: "Physics-based problem solving, modeling, computation, and research methods."
   }
+];
+
+// Honours and competition results. year is left out where it isn't known.
+export const achievements: { title: string; context: string; year?: string; kind: "honor" | "finalist"; logo?: string }[] = [
+  { title: "Cum Laude", context: "BS Applied Physics, University of the Philippines", year: "2026", kind: "honor", logo: "/images/logos/up.png" },
+  { title: "Finalist", context: "P&G Next AIdeathon", year: "2026", kind: "finalist", logo: "/images/logos/pg.svg" },
+  { title: "Merit Scholar", context: "DOST-SEI", year: "2022", kind: "honor", logo: "/images/logos/dost-sei.svg" },
+  { title: "Bot Finalist", context: "Grokbot Manila Meetup", year: "2026", kind: "finalist", logo: "/images/logos/grokbot.png" }
 ];
 
 // Highlight cards under the stats. Each has its own pixel motif and palette.
@@ -232,7 +242,13 @@ export const socials = [
   }
 ];
 
-export const gallery = [
+export const gallery: { title: string; image: string; position: string; wide?: boolean }[] = [
+  {
+    title: "P&G NEXT 2026",
+    image: "/images/gallery-pg-next.jpg",
+    position: "50% 45%",
+    wide: true
+  },
   {
     title: "Thinking Machines office",
     image: "/images/gallery-tm-office.jpg",
@@ -258,6 +274,7 @@ export const gallery = [
 // Photos in the shuffle stack on /about, front card first.
 export const aboutPhotos = [
   { src: "/images/about-cafe.jpg", alt: "Marc at a café", position: "50% 55%" },
+  { src: "/images/gallery-pg-next.jpg", alt: "Marc at P&G NEXT 2026", position: "38% 50%" },
   { src: "/images/gallery-tm-office.jpg", alt: "Marc at the Thinking Machines office", position: "60% 40%" },
   { src: "/images/gallery-1.png", alt: "Marc presenting StockSage", position: "50% 50%" },
   { src: "/images/gallery-tm-lounge.jpg", alt: "Marc in the Thinking Machines lounge", position: "50% 40%" },

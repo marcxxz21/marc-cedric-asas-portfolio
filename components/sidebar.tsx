@@ -14,6 +14,7 @@ import {
   SquaresFour,
   Stack,
   Sparkle,
+  Trophy,
   User,
   X
 } from "@phosphor-icons/react";
@@ -22,12 +23,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ContactPopover } from "@/components/contact-popover";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { featured, profile, projects, research, techStack } from "@/lib/portfolio-data";
+import { achievements, featured, profile, projects, research, techStack } from "@/lib/portfolio-data";
 
 const sections = [
   { id: "about", label: "About", icon: User },
   { id: "featured", label: "Featured", icon: Sparkle, count: featured.length },
   { id: "experience", label: "Experience", icon: Briefcase },
+  { id: "achievements", label: "Achievements", icon: Trophy, count: achievements.length },
   { id: "projects", label: "Projects", icon: SquaresFour, count: projects.length },
   { id: "research", label: "Research", icon: GraduationCap, count: research.length },
   { id: "stack", label: "Stack", icon: Stack, count: techStack.reduce((sum, group) => sum + group.items.length, 0) },
