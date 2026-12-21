@@ -479,3 +479,42 @@ html[data-theme="dark"] .logo-backing {
   background: #fff;
   padding: 5px;
 }
+
+/* Theme switch: the new theme dissolves in top to bottom through a pixel mask set from JS. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+/* A no-op animation keeps the snapshots alive while JS grows the clip (950ms, see theme-toggle). */
+html.theme-revealing::view-transition-old(root),
+html.theme-revealing::view-transition-new(root) {
+  animation: theme-hold 950ms linear both;
+}
+@keyframes theme-hold {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.theme-icon {
+  animation: theme-icon-in 420ms steps(4, end);
+}
+@keyframes theme-icon-in {
+  from {
+    transform: rotate(-90deg) scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
