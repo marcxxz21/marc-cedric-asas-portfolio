@@ -47,8 +47,9 @@ function FeatureCard({ item }: { item: Featured }) {
   const body = (
     <>
       <DitherMesh className="mesh-fade absolute inset-0 h-full w-full opacity-80" colors={item.palette} />
+      {/* Wider screens: beside the text on the right. Phones: behind the text, faded toward it. */}
       <PixelMotif
-        className="absolute inset-y-3 right-10 hidden h-[calc(100%-1.5rem)] w-[34%] sm:block"
+        className="motif-backdrop absolute inset-y-3 right-4 h-[calc(100%-1.5rem)] w-[62%] sm:right-10 sm:w-[34%]"
         ink={item.ink}
         motif={item.motif}
       />

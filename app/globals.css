@@ -518,3 +518,12 @@ html.theme-revealing::view-transition-new(root) {
     opacity: 1;
   }
 }
+
+/* On phones the card animation sits behind the text: dimmed and faded out toward the words. */
+@media (max-width: 639px) {
+  .motif-backdrop {
+    opacity: 0.45;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+  }
+}
