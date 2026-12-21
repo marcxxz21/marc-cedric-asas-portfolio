@@ -245,6 +245,18 @@ html:not([data-theme="dark"]) .starfield {
 .pixel-clouds canvas.is-ready {
   opacity: 1;
 }
+/* On phones and tablets the text runs the full width, right over the clouds, so they
+   sit lower and quieter there and fade in from the top. */
+@media (max-width: 1023px) {
+  .pixel-clouds {
+    height: 34vh;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+    mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  }
+  .pixel-clouds canvas.is-ready {
+    opacity: 0.55;
+  }
+}
 
 /* Stars belong to the night sky only; they fade out at sunrise. */
 .starfield {

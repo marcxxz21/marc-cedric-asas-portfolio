@@ -52,7 +52,7 @@ function FeatureCard({ item }: { item: Featured }) {
         ink={item.ink}
         motif={item.motif}
       />
-      <div className="relative max-w-[56%] max-sm:max-w-none">
+      <div className={`relative max-w-[56%] max-sm:max-w-none ${item.href ? "max-sm:pr-7" : ""}`}>
         <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--f-soft)]">{item.eyebrow}</p>
         <h3 className="mt-1.5 text-[17px] font-medium tracking-tight">{item.title}</h3>
         <p className="mt-1 text-[13px] leading-5 text-[var(--f-soft)]">{item.detail}</p>
