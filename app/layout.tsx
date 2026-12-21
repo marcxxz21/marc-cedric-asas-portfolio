@@ -17,14 +17,15 @@ export const metadata: Metadata = {
   title: "Marc Cedric Asas · Engineering Consultant, Data & GenAI",
   description,
   metadataBase: new URL("https://marccedricasas.vercel.app"),
-  icons: {
-    icon: [{ url: "/favicon.jpg", type: "image/jpeg" }],
-    apple: [{ url: "/favicon.jpg", type: "image/jpeg" }]
-  },
   openGraph: {
     title: "Marc Cedric Asas · Engineering Consultant, Data & GenAI",
     description,
     type: "website"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Marc Cedric Asas · Engineering Consultant, Data & GenAI",
+    description
   }
 };
 
