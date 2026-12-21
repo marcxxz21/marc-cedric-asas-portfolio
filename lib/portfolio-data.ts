@@ -13,9 +13,9 @@ export const profile = {
 };
 
 export const about = [
-  "I'm an Engineering Consultant at Thinking Machines, working on data engineering and GenAI. I build pipelines that can be rerun safely and AI apps that show where their answers come from.",
-  "I graduated in applied physics from the University of the Philippines in 2026, which is where I picked up an analytical, model-first way of solving problems. It still shapes how I design, test and measure things.",
-  "Lately I've been going deep on LLMs, evaluation and agents, and on how physics-style thinking can make AI tools more reliable and more useful."
+  "I'm an Engineering Consultant at Thinking Machines, on the data and GenAI side. Most of what I build is data pipelines and AI apps. I want pipelines you can rerun without breaking anything, and AI answers that tell you where they came from.",
+  "Before this I studied Applied Physics at UP and graduated cum laude in 2026. Physics got me used to starting with a simple model, testing it, and only then making it fancier. I still work that way.",
+  "These days I'm learning more about LLM evals and agents. Outside work I build side projects, mostly finance dashboards like StockSage and Alon."
 ];
 
 export const certification = {
@@ -62,7 +62,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "StockSage",
-    summary: "Stock analysis and forecasting dashboard with prediction signals and trade planning",
+    summary: "Stock dashboard with price forecasts, trading signals and a trade planner",
     kind: "Finance",
     href: "https://stocksage-dashboard-one.vercel.app",
     source: "https://github.com/marcxxz21/stocksage-dashboard",
@@ -71,7 +71,7 @@ export const projects: Project[] = [
   },
   {
     title: "Kalakbay",
-    summary: "Daily commute platform with saved routes, ride logs, weather context and live trips",
+    summary: "Commute app for saving routes, logging rides and checking the weather before you leave",
     kind: "Mobility",
     href: "https://lakbayloop.vercel.app/",
     source: "https://github.com/marcxxz21/kalakbay",
@@ -80,7 +80,7 @@ export const projects: Project[] = [
   },
   {
     title: "Brewline Sales Analytics",
-    summary: "Airflow pipeline that cleans retail transactions and publishes a sales dashboard",
+    summary: "Airflow pipeline that cleans coffee shop sales data and feeds a dashboard",
     kind: "Retail",
     href: "https://coffeeshopetl.vercel.app/",
     source: "https://github.com/marcxxz21/brewline-sales-analytics",
@@ -89,7 +89,7 @@ export const projects: Project[] = [
   },
   {
     title: "Alon",
-    summary: "Philippine stock analytics with watchlists, portfolios and explainable signals",
+    summary: "PH stock tracker with watchlists, portfolios and signals that show their reasoning",
     kind: "Finance",
     href: "https://alon-web.vercel.app",
     source: "https://github.com/marcxxz21/alon",
@@ -98,7 +98,7 @@ export const projects: Project[] = [
   },
   {
     title: "PH Earthquake Pipeline",
-    summary: "Daily Databricks and Delta Lake pipeline for seismic trend monitoring",
+    summary: "Daily Databricks job that pulls PH earthquake data into Delta Lake",
     kind: "Databricks",
     href: "https://github.com/marcxxz21/ph_earthquake_pipeline",
     source: "https://github.com/marcxxz21/ph_earthquake_pipeline",
@@ -111,7 +111,7 @@ export const projects: Project[] = [
 export const research: Project[] = [
   {
     title: "3D Mammography Phantom",
-    summary: "Voxel breast phantom with Mean Glandular Dose checked against PH reference levels",
+    summary: "3D breast model in MATLAB, used to check radiation dose against PH reference levels",
     kind: "MATLAB",
     href: "https://github.com/marcxxz21/MATLAB-Based-Three-Dimensional-Mammography-Phantom-Model",
     source: "https://github.com/marcxxz21/MATLAB-Based-Three-Dimensional-Mammography-Phantom-Model",
@@ -120,7 +120,7 @@ export const research: Project[] = [
   },
   {
     title: "Diabetic Retinopathy Classification",
-    summary: "Custom CNN compared with a fine-tuned ResNet-50 on retinal fundus images",
+    summary: "My own CNN vs a fine-tuned ResNet-50 on retina photos",
     kind: "PyTorch",
     href: "https://github.com/marcxxz21/Diabetic-Retinopathy-Classification-Using-CNNs-and-ResNet-50-PyTorch-",
     source: "https://github.com/marcxxz21/Diabetic-Retinopathy-Classification-Using-CNNs-and-ResNet-50-PyTorch-",
@@ -129,7 +129,7 @@ export const research: Project[] = [
   },
   {
     title: "Glioma Classification",
-    summary: "Regularized logistic regression on high-dimensional TCGA genomic data",
+    summary: "Logistic regression on TCGA gene data, with regularization to handle thousands of features",
     kind: "scikit-learn",
     href: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
     source: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
@@ -138,7 +138,7 @@ export const research: Project[] = [
   },
   {
     title: "Blackjack Hi-Lo with Bayesian Inference",
-    summary: "Simulation that adds Bayesian reasoning to Hi-Lo card counting and bet sizing",
+    summary: "Blackjack simulation that adds Bayesian updates to Hi-Lo card counting",
     kind: "Python",
     href: "https://github.com/marcxxz21/Hi-Lo-Card-Counting-Model",
     source: "https://github.com/marcxxz21/Hi-Lo-Card-Counting-Model",
@@ -160,7 +160,7 @@ export const experience = [
     company: "University of the Philippines",
     period: "Graduated 2026",
     logo: "/images/logos/up.png",
-    detail: "Physics-based problem solving, modeling, computation, and research methods."
+    detail: "Physics, computing, and research in medical imaging and ML."
   }
 ];
 
@@ -199,7 +199,7 @@ export const featured: Featured[] = [
   {
     eyebrow: "Live app",
     title: "StockSage",
-    detail: "Stock analysis and forecasting dashboard with prediction signals.",
+    detail: "Stock dashboard with price forecasts and trading signals.",
     meta: "Next.js · FastAPI · PyTorch",
     href: "https://stocksage-dashboard-one.vercel.app",
     motif: "candles",
@@ -210,7 +210,7 @@ export const featured: Featured[] = [
   {
     eyebrow: "Databricks pipeline",
     title: "PH Daily Earthquake",
-    detail: "Daily Bronze-Silver-Gold pipeline for Philippine seismic trends.",
+    detail: "Pulls PH earthquake data every day and cleans it through Bronze, Silver and Gold tables.",
     meta: "PySpark · Delta Lake",
     href: "https://github.com/marcxxz21/ph_earthquake_pipeline",
     motif: "seismo",

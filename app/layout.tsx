@@ -11,7 +11,7 @@ const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 const description =
-  "Engineering Consultant (Data & GenAI) at Thinking Machines, with an applied physics background. Data pipelines, GenAI apps and practical software.";
+  "Engineering Consultant (Data & GenAI) at Thinking Machines and an Applied Physics grad from UP. I build data pipelines, GenAI apps and side projects.";
 
 export const metadata: Metadata = {
   title: "Marc Cedric Asas · Engineering Consultant, Data & GenAI",
