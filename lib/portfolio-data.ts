@@ -25,26 +25,28 @@ export const certification = {
 };
 
 export const techStack = [
+  { group: "Languages", items: ["Python", "SQL", "TypeScript", "MATLAB"] },
+  { group: "Data engineering", items: ["Pandas", "Dagster", "Airflow", "PySpark", "Databricks", "Delta Lake"] },
+  { group: "Databases and warehouses", items: ["BigQuery", "PostgreSQL", "ChromaDB", "Supabase"] },
+  { group: "GenAI", items: ["Azure OpenAI", "RAG", "LLM evals"] },
   {
-    group: "Frontend",
-    items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Responsive UI"]
+    group: "Cloud and infra",
+    items: [
+      "Azure VMs",
+      "Azure Managed PostgreSQL",
+      "Azure Key Vault",
+      "Azure Blob Storage",
+      "Azure Monitor",
+      "Terraform",
+      "GitHub Actions",
+      "Docker",
+      "Nginx",
+      "Vercel"
+    ]
   },
-  {
-    group: "Backend",
-    items: ["Python", "Node.js", "API Design", "Automation", "Data Pipelines"]
-  },
-  {
-    group: "Data and AI",
-    items: ["PyTorch", "Jupyter", "Machine Learning", "Neural Networks", "Modeling"]
-  },
-  {
-    group: "Databases and Cloud",
-    items: ["PostgreSQL", "Supabase", "Vercel", "GitHub", "Git"]
-  },
-  {
-    group: "Scientific Computing",
-    items: ["MATLAB", "Monte Carlo", "Bayesian Inference", "Medical Imaging"]
-  }
+  { group: "Apps and APIs", items: ["FastAPI", "Pydantic", "Streamlit", "Next.js", "React", "Tailwind CSS"] },
+  { group: "ML and research", items: ["PyTorch", "scikit-learn", "Jupyter", "Monte Carlo", "Bayesian inference"] },
+  { group: "Tooling", items: ["Git", "uv", "ruff", "pytest"] }
 ];
 
 export type Project = {
@@ -56,6 +58,7 @@ export type Project = {
   live: boolean;
   thumb?: string;
   icon?: "database" | "dna" | "atom" | "eye" | "cards";
+  scene?: "phantom" | "retina" | "genes" | "cards";
 };
 
 // Data, web and pipeline work. Live apps carry a screenshot thumbnail.
@@ -116,7 +119,8 @@ export const research: Project[] = [
     href: "https://github.com/marcxxz21/MATLAB-Based-Three-Dimensional-Mammography-Phantom-Model",
     source: "https://github.com/marcxxz21/MATLAB-Based-Three-Dimensional-Mammography-Phantom-Model",
     live: false,
-    icon: "atom"
+    icon: "atom",
+    scene: "phantom"
   },
   {
     title: "Diabetic Retinopathy Classification",
@@ -125,7 +129,8 @@ export const research: Project[] = [
     href: "https://github.com/marcxxz21/Diabetic-Retinopathy-Classification-Using-CNNs-and-ResNet-50-PyTorch-",
     source: "https://github.com/marcxxz21/Diabetic-Retinopathy-Classification-Using-CNNs-and-ResNet-50-PyTorch-",
     live: false,
-    icon: "eye"
+    icon: "eye",
+    scene: "retina"
   },
   {
     title: "Glioma Classification",
@@ -134,7 +139,8 @@ export const research: Project[] = [
     href: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
     source: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
     live: false,
-    icon: "dna"
+    icon: "dna",
+    scene: "genes"
   },
   {
     title: "Blackjack Hi-Lo with Bayesian Inference",
@@ -143,7 +149,8 @@ export const research: Project[] = [
     href: "https://github.com/marcxxz21/Hi-Lo-Card-Counting-Model",
     source: "https://github.com/marcxxz21/Hi-Lo-Card-Counting-Model",
     live: false,
-    icon: "cards"
+    icon: "cards",
+    scene: "cards"
   }
 ];
 

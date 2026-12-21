@@ -4,6 +4,7 @@ import { ArrowUpRight, Atom, Club, Database, Dna, Eye } from "@phosphor-icons/re
 import Image from "next/image";
 import { useState } from "react";
 import type { Project } from "@/lib/portfolio-data";
+import { PixelThumb } from "@/components/effects/pixel-thumb";
 
 const icons = { atom: Atom, cards: Club, database: Database, dna: Dna, eye: Eye };
 
@@ -12,6 +13,13 @@ function Thumb({ project }: { project: Project }) {
     return (
       <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-raised">
         <Image alt="" className="object-cover object-left-top transition duration-500 ease-out group-hover:scale-110" fill sizes="64px" src={project.thumb} />
+      </div>
+    );
+  }
+  if (project.scene) {
+    return (
+      <div className="h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-line transition duration-500 ease-out group-hover:scale-105">
+        <PixelThumb scene={project.scene} />
       </div>
     );
   }
