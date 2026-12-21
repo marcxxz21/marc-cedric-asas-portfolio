@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { Figtree, Geist_Mono } from "next/font/google";
+import { ClickBurst } from "@/components/effects/click-burst";
+import { DitherReveal } from "@/components/effects/dither-reveal";
+import { PixelClouds } from "@/components/effects/pixel-clouds";
+import { Sidebar } from "@/components/sidebar";
+import { Starfield } from "@/components/starfield";
 import "./globals.css";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 const description =
-  "Data and analytics engineer with an applied physics background, building data pipelines, AI systems and practical software.";
+  "Engineering Consultant (Data & GenAI) at Thinking Machines, with an applied physics background. Data pipelines, GenAI apps and practical software.";
 
 export const metadata: Metadata = {
-  title: "Marc Cedric Asas · Data and Analytics Engineer",
+  title: "Marc Cedric Asas · Engineering Consultant, Data & GenAI",
   description,
   metadataBase: new URL("https://marccedricasas.vercel.app"),
   icons: {
@@ -17,7 +22,7 @@ export const metadata: Metadata = {
     apple: [{ url: "/favicon.jpg", type: "image/jpeg" }]
   },
   openGraph: {
-    title: "Marc Cedric Asas · Data and Analytics Engineer",
+    title: "Marc Cedric Asas · Engineering Consultant, Data & GenAI",
     description,
     type: "website"
   }
@@ -32,7 +37,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <DitherReveal />
+        <Starfield />
+        <PixelClouds />
+        <ClickBurst />
+        <Sidebar />
+        <div className="main-shift relative z-[1]">{children}</div>
+      </body>
     </html>
   );
 }

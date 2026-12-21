@@ -5,14 +5,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "var(--bg)",
-        panel: "var(--panel)",
-        raised: "var(--raised)",
-        ink: "var(--ink)",
-        muted: "var(--muted)",
-        faint: "var(--faint)",
-        line: "var(--line)",
-        accent: "var(--accent)"
+        bg: "color-mix(in srgb, var(--bg) calc(<alpha-value> * 100%), transparent)",
+        panel: "color-mix(in srgb, var(--panel) calc(<alpha-value> * 100%), transparent)",
+        raised: "color-mix(in srgb, var(--raised) calc(<alpha-value> * 100%), transparent)",
+        ink: "color-mix(in srgb, var(--ink) calc(<alpha-value> * 100%), transparent)",
+        muted: "color-mix(in srgb, var(--muted) calc(<alpha-value> * 100%), transparent)",
+        faint: "color-mix(in srgb, var(--faint) calc(<alpha-value> * 100%), transparent)",
+        line: "color-mix(in srgb, var(--line) calc(<alpha-value> * 100%), transparent)",
+        accent: "color-mix(in srgb, var(--accent) calc(<alpha-value> * 100%), transparent)"
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],

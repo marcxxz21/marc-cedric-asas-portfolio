@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { bayer, cssVar, hexToRgb, prefersReducedMotion } from "./bayer";
 
 const PIXEL = 4; // screen pixels per dither pixel
@@ -9,12 +9,14 @@ const DURATION = 900;
 // Page-load curtain: the page colour dissolves top to bottom through an ordered dither.
 export function DitherReveal() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  // React owns the canvas, so it is unmounted through state, never removed by hand.
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
     if (prefersReducedMotion()) {
-      element.remove();
+      setDone(true);
       return;
     }
     const cols = Math.ceil(window.innerWidth / PIXEL);
@@ -52,11 +54,12 @@ export function DitherReveal() {
       }
       context.putImageData(image, 0, 0);
       if (t < 1) frame = requestAnimationFrame(tick);
-      else element.remove();
+      else setDone(true);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  if (done) return null;
   return <canvas aria-hidden="true" className="dither-cover" ref={canvas} />;
 }

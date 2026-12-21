@@ -13,9 +13,9 @@ export function GalleryStrip() {
               fill
               sizes="(min-width: 640px) 290px, 100vw"
               src={item.image}
+              style={{ objectPosition: item.position }}
             />
           </div>
-          <figcaption className="mt-2 text-[13px] text-muted">{item.title}</figcaption>
         </figure>
       ))}
     </div>

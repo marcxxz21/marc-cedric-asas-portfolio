@@ -4,6 +4,8 @@ import {
   Briefcase,
   GithubLogo,
   GraduationCap,
+  GridFour,
+  IdentificationCard,
   ImageSquare,
   InstagramLogo,
   LinkedinLogo,
@@ -11,36 +13,38 @@ import {
   SidebarSimple,
   SquaresFour,
   Stack,
-  Student,
+  Sparkle,
   User,
-  UsersThree,
   X
 } from "@phosphor-icons/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ContactPopover } from "@/components/contact-popover";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { profile, projects, research, techStack } from "@/lib/portfolio-data";
+import { featured, profile, projects, research, techStack } from "@/lib/portfolio-data";
 
 const sections = [
   { id: "about", label: "About", icon: User },
-  { id: "bootcamp", label: "Bootcamp", icon: Student, count: 3 },
+  { id: "featured", label: "Featured", icon: Sparkle, count: featured.length },
   { id: "experience", label: "Experience", icon: Briefcase },
   { id: "projects", label: "Projects", icon: SquaresFour, count: projects.length },
   { id: "research", label: "Research", icon: GraduationCap, count: research.length },
   { id: "stack", label: "Stack", icon: Stack, count: techStack.reduce((sum, group) => sum + group.items.length, 0) },
-  { id: "gallery", label: "Gallery", icon: ImageSquare }
+  { id: "gallery", label: "Gallery", icon: ImageSquare },
+  { id: "github", label: "Activity", icon: GridFour }
 ];
 
 const elsewhere = [
   { label: "GitHub", href: "https://github.com/marcxxz21", icon: GithubLogo },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/marc-cedric-asas-3a2a1036a/", icon: LinkedinLogo },
-  { label: "Instagram", href: "https://www.instagram.com/marc.xxz/", icon: InstagramLogo },
-  { label: "DE Pilipinas", href: "https://www.linkedin.com/company/data-engineering-pilipinas/", icon: UsersThree }
+  { label: "Instagram", href: "https://www.instagram.com/marc.xxz/", icon: InstagramLogo }
 ];
 
-function useActiveSection() {
+function useActiveSection(enabled: boolean) {
   const [active, setActive] = useState("about");
   useEffect(() => {
+    if (!enabled) return;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((entry) => entry.isIntersecting);
@@ -53,8 +57,8 @@ function useActiveSection() {
       if (element) observer.observe(element);
     });
     return () => observer.disconnect();
-  }, []);
-  return active;
+  }, [enabled]);
+  return enabled ? active : "";
 }
 
 function LocalTime() {
@@ -88,7 +92,9 @@ function NavContent({
   onToggle: () => void;
   closeIcon?: boolean;
 }) {
-  const active = useActiveSection();
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const active = useActiveSection(onHome);
   const itemClass = (isActive: boolean) =>
     `group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition ${
       isActive ? "bg-line/60 text-ink" : "text-muted hover:bg-line/40 hover:text-ink"
@@ -98,9 +104,9 @@ function NavContent({
     <div className="flex h-full flex-col">
       <div className={`flex items-center px-2 pt-1 ${collapsed ? "justify-center" : "justify-between"}`}>
         {collapsed ? null : (
-          <a className="text-[15px] font-medium tracking-tight" href="#about" onClick={onNavigate}>
+          <Link className="text-[15px] font-medium tracking-tight" href="/" onClick={onNavigate}>
             {profile.name}
-          </a>
+          </Link>
         )}
         <button
           aria-label={closeIcon ? "Close menu" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -121,7 +127,7 @@ function NavContent({
           <a
             aria-current={active === id ? "true" : undefined}
             className={itemClass(active === id)}
-            href={`#${id}`}
+            href={onHome ? `#${id}` : `/#${id}`}
             key={id}
             onClick={onNavigate}
             title={collapsed ? label : undefined}
@@ -136,6 +142,17 @@ function NavContent({
           </a>
         ))}
       </nav>
+
+      <Link
+        aria-current={pathname === "/about" ? "page" : undefined}
+        className={`${itemClass(pathname === "/about")} mt-0.5`}
+        href="/about"
+        onClick={onNavigate}
+        title={collapsed ? "More about me" : undefined}
+      >
+        <IdentificationCard size={16} />
+        {collapsed ? null : <span className="flex-1">More about me</span>}
+      </Link>
 
       {collapsed ? null : <p className="mt-6 px-2.5 text-xs text-faint">Elsewhere</p>}
       <nav aria-label="Elsewhere" className={`space-y-0.5 ${collapsed ? "mt-6 border-t border-line pt-4" : "mt-2"}`}>
@@ -199,9 +216,9 @@ export function Sidebar() {
       </aside>
 
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/85 px-4 py-3 backdrop-blur-md lg:hidden">
-        <a className="text-[15px] font-medium tracking-tight" href="#about">
+        <Link className="text-[15px] font-medium tracking-tight" href="/">
           {profile.name}
-        </a>
+        </Link>
         <button
           aria-expanded={mobileOpen}
           aria-label="Open menu"

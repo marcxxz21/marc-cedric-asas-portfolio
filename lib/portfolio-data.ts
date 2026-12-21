@@ -2,19 +2,27 @@ export const profile = {
   name: "Marc Cedric Asas",
   location: "Metro Manila, Philippines",
   roles: ["Applied Physics", "Data Engineer", "AI"],
-  headline: "Data and Analytics Engineer",
+  headline: "Engineering Consultant",
+  focus: "Data & GenAI",
+  company: "Thinking Machines",
   timezone: "Asia/Manila",
   affiliation: "University of the Philippines",
   email: "marcasas0521@gmail.com",
-  avatarUrl: "/images/Profile.jpg",
+  avatarUrl: "/images/profile-cutout.png",
   github: "https://github.com/marcxxz21"
 };
 
 export const about = [
-  "I'm an aspiring data engineer focused on developing practical software solutions, data pipelines, and intelligent systems. My work centers on building functional, reliable, and efficient projects that solve real problems through code, data, and automation.",
-  "I have experience working on software-based projects that emphasize usability, functionality, and meaningful impact. With a background in applied physics, I bring a strong analytical and problem-solving approach to development, especially in areas involving data processing, modeling, and system design.",
-  "Recently, I've been exploring large language models, artificial intelligence, and neural networks, with a growing interest in how these technologies can be integrated into modern applications. I'm especially interested in combining physics-based thinking with AI-driven tools to create smarter, more useful, and future-ready solutions."
+  "I'm an Engineering Consultant at Thinking Machines, working on data engineering and GenAI. I build pipelines that can be rerun safely and AI apps that show where their answers come from.",
+  "I graduated in applied physics from the University of the Philippines in 2026, which is where I picked up an analytical, model-first way of solving problems. It still shapes how I design, test and measure things.",
+  "Lately I've been going deep on LLMs, evaluation and agents, and on how physics-style thinking can make AI tools more reliable and more useful."
 ];
+
+export const certification = {
+  issuer: "DataCamp",
+  title: "Certified Data Engineer",
+  badge: "/images/datacamp-badge.png" as string | null
+};
 
 export const techStack = [
   {
@@ -141,64 +149,68 @@ export const research: Project[] = [
 
 export const experience = [
   {
-    role: "Data and Analytics Engineer",
+    role: "Engineering Consultant (Data & GenAI)",
     company: "Thinking Machines",
     period: "2026 to Present",
-    detail: "Working on data systems, analytics engineering, and practical AI workflows."
-  },
-  {
-    role: "Member",
-    company: "Data Engineering Pilipinas",
-    period: "2026 to Present",
-    detail: "Community member focused on data engineering practice in the Philippines."
+    detail: "Data engineering and GenAI work."
   },
   {
     role: "BS Applied Physics",
     company: "University of the Philippines",
-    period: "Present",
+    period: "Graduated 2026",
     detail: "Physics-based problem solving, modeling, computation, and research methods."
   }
 ];
 
-// Capstones from the Thinking Machines engineering bootcamp (Oct to Dec 2026).
-// Repos are private, so these cards describe the work without linking to it.
-export const capstones = {
-  genai: {
-    label: "GenAI capstone",
-    title: "Friday, a RAG assistant for card support agents",
-    detail:
-      "Streamlit and FastAPI over Azure OpenAI, ChromaDB and PostgreSQL. Every answer cites its sources, and answers without a valid citation are withheld.",
-    metric: "27/27",
-    metricLabel: "eval cases passed",
-    citations: ["S1", "S2", "S3", "C1"]
-  },
-  de: {
-    label: "DE capstone",
-    title: "Medallion pipeline with a data-quality review store",
-    detail: "Dagster and PostgreSQL, idempotent publishing with read-back checks.",
-    metric: "1,975",
-    metricLabel: "tests, 97% coverage",
-    layers: [
-      { name: "Bronze", rows: 416 },
-      { name: "Silver", rows: 207 },
-      { name: "Gold", rows: 207 }
-    ]
-  },
-  infra: {
-    label: "Infra capstone",
-    title: "Azure VM and managed Postgres through Terraform",
-    detail: "GitHub Actions with gated apply and destroy, and verification inside the pipeline.",
-    metric: "$75.95",
-    metricLabel: "per month, 38% of budget",
-    budgetShare: 0.38
-  }
+// Highlight cards under the stats. Each has its own pixel motif and palette.
+export type Featured = {
+  eyebrow: string;
+  title: string;
+  detail: string;
+  meta: string;
+  href?: string;
+  motif: "chat" | "candles" | "seismo";
+  palette: [string, string, string];
+  ink: string;
+  soft: string;
 };
 
-export const memberships = [
+export const featured: Featured[] = [
   {
-    label: "Data Engineering Pilipinas",
-    href: "https://www.linkedin.com/company/data-engineering-pilipinas/"
+    eyebrow: "TM Bootcamp",
+    title: "Friday",
+    detail: "RAG assistant for card support agents. Every answer cites its sources.",
+    meta: "27/27 evals",
+    motif: "chat",
+    palette: ["#173029", "#21453a", "#2f6352"],
+    ink: "#eef4f0",
+    soft: "#b6cdc3"
   },
+  {
+    eyebrow: "Live app",
+    title: "StockSage",
+    detail: "Stock analysis and forecasting dashboard with prediction signals.",
+    meta: "Next.js · FastAPI · PyTorch",
+    href: "https://stocksage-dashboard-one.vercel.app",
+    motif: "candles",
+    palette: ["#101a2b", "#16253d", "#1f3554"],
+    ink: "#e8eef8",
+    soft: "#a6b4c9"
+  },
+  {
+    eyebrow: "Databricks pipeline",
+    title: "PH Daily Earthquake",
+    detail: "Daily Bronze-Silver-Gold pipeline for Philippine seismic trends.",
+    meta: "PySpark · Delta Lake",
+    href: "https://github.com/marcxxz21/ph_earthquake_pipeline",
+    motif: "seismo",
+    palette: ["#2b1410", "#401c15", "#5a271b"],
+    ink: "#f8ebe6",
+    soft: "#d6b0a4"
+  }
+];
+
+export const memberships = [
   {
     label: "University of the Philippines",
     href: "https://up.edu.ph/"
@@ -222,11 +234,32 @@ export const socials = [
 
 export const gallery = [
   {
+    title: "Thinking Machines office",
+    image: "/images/gallery-tm-office.jpg",
+    position: "50% 30%"
+  },
+  {
+    title: "Thinking Machines lounge",
+    image: "/images/gallery-tm-lounge.jpg",
+    position: "50% 30%"
+  },
+  {
     title: "StockSage presentation",
-    image: "/images/gallery-1.png"
+    image: "/images/gallery-1.png",
+    position: "50% 50%"
   },
   {
     title: "Mammography phantom research",
-    image: "/images/gallery-2.png"
+    image: "/images/gallery-2.png",
+    position: "50% 50%"
   }
+];
+
+// Photos in the shuffle stack on /about, front card first.
+export const aboutPhotos = [
+  { src: "/images/about-cafe.jpg", alt: "Marc at a café", position: "50% 55%" },
+  { src: "/images/gallery-tm-office.jpg", alt: "Marc at the Thinking Machines office", position: "60% 40%" },
+  { src: "/images/gallery-1.png", alt: "Marc presenting StockSage", position: "50% 50%" },
+  { src: "/images/gallery-tm-lounge.jpg", alt: "Marc in the Thinking Machines lounge", position: "50% 40%" },
+  { src: "/images/gallery-2.png", alt: "Marc presenting his mammography phantom research", position: "40% 50%" }
 ];

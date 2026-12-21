@@ -97,44 +97,7 @@ a {
   }
 }
 
-/* Capstone cards keep their own colour in both themes, darker at night. */
-.card-genai {
-  --card-bg: #1f3d34;
-  --card-ink: #eef4f0;
-  --card-soft: #b6cdc3;
-  --card-chip: rgba(238, 244, 240, 0.1);
-}
-.card-de {
-  --card-bg: #efe5d2;
-  --card-ink: #2b2418;
-  --card-soft: #6a5a3f;
-  --card-chip: rgba(43, 36, 24, 0.09);
-}
-.card-infra {
-  --card-bg: #dfe7ef;
-  --card-ink: #17222d;
-  --card-soft: #4d5e6e;
-  --card-chip: rgba(23, 34, 45, 0.1);
-}
-html[data-theme="dark"] .card-genai {
-  --card-bg: #18302a;
-}
-html[data-theme="dark"] .card-de {
-  --card-bg: #2a2419;
-  --card-ink: #f0e7d5;
-  --card-soft: #bcab8c;
-  --card-chip: rgba(240, 231, 213, 0.1);
-}
-html[data-theme="dark"] .card-infra {
-  --card-bg: #1a2530;
-  --card-ink: #e4ecf3;
-  --card-soft: #9fb0c0;
-  --card-chip: rgba(228, 236, 243, 0.1);
-}
-.capstone {
-  background: var(--card-bg);
-  color: var(--card-ink);
-}
+
 
 /* Star field: fixed behind everything, never takes clicks. */
 .starfield {
@@ -317,30 +280,6 @@ html:not([data-theme="dark"]) .starfield {
   }
 }
 
-/* Avatar: colour, then a stepped dissolve into the dithered portrait; hover restores colour. */
-.dither-avatar .avatar-color {
-  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.dither-avatar .avatar-dither {
-  opacity: 1;
-  transition: opacity 360ms steps(6, end);
-  animation: avatar-dither-in 0.9s steps(8, end) 1.6s backwards;
-}
-.dither-avatar:hover .avatar-dither {
-  opacity: 0;
-}
-.dither-avatar:hover .avatar-color {
-  transform: scale(1.04);
-}
-html[data-theme="dark"] .dither-avatar .avatar-dither {
-  filter: brightness(0.82);
-}
-@keyframes avatar-dither-in {
-  from {
-    opacity: 0;
-  }
-}
-
 /* Content rises in, staggered, as the curtain lifts. */
 .rise > * {
   animation: rise-in 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
@@ -369,15 +308,6 @@ html[data-theme="dark"] .dither-avatar .avatar-dither {
 }
 .lift:active {
   transform: translateY(0) scale(0.995);
-}
-
-/* Medallion and budget bars fill in when hovered. */
-.grow-bar {
-  transform-origin: left center;
-  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.lift:not(:hover) .grow-bar {
-  transform: scaleX(0.82);
 }
 
 /* Contact popover pops from its button. */
@@ -420,6 +350,74 @@ html[data-theme="dark"] body::after {
 .mesh-fade {
   mask-image: linear-gradient(to left, black 35%, transparent);
 }
-.card-genai:hover .mesh-fade {
+.feature:hover .mesh-fade {
   opacity: 1;
+}
+
+/* GitHub grid: square pixels in the ink colour, five steps. */
+.gh-grid {
+  display: flex;
+  gap: 3px;
+  width: max-content;
+}
+.gh-cell {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 260ms steps(3, end), transform 260ms steps(3, end), outline-color 150ms;
+  outline: 1px solid transparent;
+  outline-offset: 1px;
+}
+.gh-cell[data-level="0"] { --o: 0.13; }
+.gh-cell[data-level="1"] { --o: 0.3; }
+.gh-cell[data-level="2"] { --o: 0.5; }
+.gh-cell[data-level="3"] { --o: 0.75; }
+.gh-cell[data-level="4"] { --o: 1; }
+.gh-shown .gh-cell {
+  opacity: var(--o);
+  transform: scale(1);
+}
+.gh-cell:hover {
+  outline-color: var(--ink);
+  transition-delay: 0ms !important;
+}
+
+/* Feature banner cards. */
+.feature {
+  background: var(--f-bg);
+  color: var(--f-ink);
+}
+.feature .feature-arrow {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.feature:hover .feature-arrow {
+  transform: translateX(3px);
+}
+
+/* About page photo stack. */
+.photo-stack {
+  --fan: 34px;
+}
+@media (min-width: 640px) {
+  .photo-stack {
+    --fan: 62px;
+  }
+}
+.stack-card {
+  width: 200px;
+  height: 266px;
+  transition: transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 650ms ease;
+}
+@media (min-width: 640px) {
+  .stack-card {
+    width: 250px;
+    height: 333px;
+  }
+}
+.stack-card:active {
+  transition-duration: 150ms;
 }

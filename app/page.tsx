@@ -1,35 +1,24 @@
-import { ArrowUpRight, GithubLogo, MapPin } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ArrowUpRight, Buildings, Certificate, GithubLogo, MapPin } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import { AboutText } from "@/components/about-text";
 import { GalleryStrip } from "@/components/gallery-strip";
+import { GithubGrid } from "@/components/github-grid";
 import { ProjectList } from "@/components/project-list";
-import { Sidebar } from "@/components/sidebar";
-import { Starfield } from "@/components/starfield";
-import { ClickBurst } from "@/components/effects/click-burst";
+import { ExperienceList, SectionHead, SiteFooter } from "@/components/shared";
 import { CountUp } from "@/components/effects/count-up";
-import { DitherAvatar } from "@/components/effects/dither-avatar";
 import { DitherMesh } from "@/components/effects/dither-mesh";
-import { DitherReveal } from "@/components/effects/dither-reveal";
-import { PixelClouds } from "@/components/effects/pixel-clouds";
+import { PixelAvatar } from "@/components/effects/pixel-avatar";
+import { PixelMotif } from "@/components/effects/pixel-motif";
 import {
   about,
-  capstones,
-  experience,
+  certification,
+  featured,
+  type Featured,
   profile,
   projects,
   research,
-  socials,
   techStack
 } from "@/lib/portfolio-data";
-
-function SectionHead({ title, meta }: { title: string; meta?: React.ReactNode }) {
-  return (
-    <div className="mb-1 flex items-baseline justify-between gap-4">
-      <h2 className="text-sm text-muted">{title}</h2>
-      {meta ? <span className="tabular text-xs text-faint">{meta}</span> : null}
-    </div>
-  );
-}
 
 function Stat({ value, label, href }: { value: React.ReactNode; label: string; href?: string }) {
   const body = (
@@ -52,86 +41,36 @@ function Stat({ value, label, href }: { value: React.ReactNode; label: string; h
   );
 }
 
-function Chip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="rounded-md bg-[var(--card-chip)] px-2 py-1 font-mono text-[11px] text-[var(--card-ink)]">
-      {children}
-    </span>
-  );
-}
-
-function Capstones() {
-  const { genai, de, infra } = capstones;
-  const maxRows = Math.max(...de.layers.map((layer) => layer.rows));
-  const layerColor: Record<string, string> = { Bronze: "#b07a45", Silver: "#9ea3a8", Gold: "#c9a43a" };
-
-  return (
-    <div className="space-y-3">
-      <article className="capstone card-genai lift relative grid gap-6 overflow-hidden rounded-2xl p-5 sm:grid-cols-[1fr_auto] sm:p-6">
-        <DitherMesh
-          className="mesh-fade absolute inset-y-0 right-0 h-full w-3/5 opacity-70 transition-opacity duration-500 group-hover:opacity-100"
-          colors={["#1f3d34", "#2c5a4b", "#4d8a73"]}
-        />
-        <div className="relative">
-          <p className="text-xs text-[var(--card-soft)]">{genai.label}</p>
-          <h3 className="mt-2 text-lg font-medium leading-snug tracking-tight">{genai.title}</h3>
-          <p className="mt-2 max-w-md text-[13px] leading-5 text-[var(--card-soft)]">{genai.detail}</p>
-        </div>
-        <div className="relative flex flex-row items-end justify-between gap-4 sm:flex-col sm:items-end">
-          <div aria-hidden="true" className="flex gap-1.5">
-            {genai.citations.map((citation) => (
-              <Chip key={citation}>{citation}</Chip>
-            ))}
-          </div>
-          <p className="text-right">
-            <span className="tabular block text-3xl leading-none tracking-tight">{genai.metric}</span>
-            <span className="mt-1 block text-xs text-[var(--card-soft)]">{genai.metricLabel}</span>
-          </p>
-        </div>
-      </article>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <article className="capstone card-de lift flex flex-col rounded-2xl p-5">
-          <p className="text-xs text-[var(--card-soft)]">{de.label}</p>
-          <h3 className="mt-2 font-medium leading-snug tracking-tight">{de.title}</h3>
-          <div className="mt-4 space-y-1.5" role="img" aria-label="Rows per layer: bronze 416, silver 207, gold 207">
-            {de.layers.map((layer) => (
-              <div className="flex items-center gap-2" key={layer.name}>
-                <span className="w-11 text-[11px] text-[var(--card-soft)]">{layer.name}</span>
-                <span
-                  className="grow-bar h-2 rounded-full"
-                  style={{ width: `${(layer.rows / maxRows) * 70}%`, background: layerColor[layer.name] }}
-                />
-                <span className="tabular text-[11px] text-[var(--card-soft)]">{layer.rows}</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-auto pt-5">
-            <span className="tabular text-2xl leading-none tracking-tight">{de.metric}</span>
-            <span className="ml-2 text-xs text-[var(--card-soft)]">{de.metricLabel}</span>
-          </p>
-        </article>
-
-        <article className="capstone card-infra lift flex flex-col rounded-2xl p-5">
-          <p className="text-xs text-[var(--card-soft)]">{infra.label}</p>
-          <h3 className="mt-2 font-medium leading-snug tracking-tight">{infra.title}</h3>
-          <p className="mt-2 text-[13px] leading-5 text-[var(--card-soft)]">{infra.detail}</p>
-          <div className="mt-auto pt-5">
-            <p>
-              <span className="tabular text-2xl leading-none tracking-tight">{infra.metric}</span>
-              <span className="ml-2 text-xs text-[var(--card-soft)]">{infra.metricLabel}</span>
-            </p>
-            <div
-              aria-label="38% of the monthly budget"
-              className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--card-chip)]"
-              role="img"
-            >
-              <div className="grow-bar h-full rounded-full bg-[var(--card-ink)]" style={{ width: `${infra.budgetShare * 100}%` }} />
-            </div>
-          </div>
-        </article>
+function FeatureCard({ item }: { item: Featured }) {
+  const style = { "--f-bg": item.palette[0], "--f-ink": item.ink, "--f-soft": item.soft } as React.CSSProperties;
+  const body = (
+    <>
+      <DitherMesh className="mesh-fade absolute inset-0 h-full w-full opacity-80" colors={item.palette} />
+      <PixelMotif
+        className="absolute inset-y-3 right-10 hidden h-[calc(100%-1.5rem)] w-[34%] sm:block"
+        ink={item.ink}
+        motif={item.motif}
+      />
+      <div className="relative max-w-[56%] max-sm:max-w-none">
+        <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--f-soft)]">{item.eyebrow}</p>
+        <h3 className="mt-1.5 text-[17px] font-medium tracking-tight">{item.title}</h3>
+        <p className="mt-1 text-[13px] leading-5 text-[var(--f-soft)]">{item.detail}</p>
+        <p className="tabular mt-2 text-xs text-[var(--f-ink)]/80">{item.meta}</p>
       </div>
-    </div>
+      {item.href ? (
+        <ArrowRight className="feature-arrow absolute right-5 top-1/2 -translate-y-1/2" size={16} />
+      ) : null}
+    </>
+  );
+  const className = "feature lift relative block min-h-[128px] overflow-hidden rounded-2xl border border-white/10 p-5";
+  return item.href ? (
+    <a className={className} href={item.href} rel="noreferrer" style={style} target="_blank">
+      {body}
+    </a>
+  ) : (
+    <article className={className} style={style}>
+      {body}
+    </article>
   );
 }
 
@@ -139,22 +78,17 @@ export default function Home() {
   const stackCount = techStack.reduce((sum, group) => sum + group.items.length, 0);
 
   return (
-    <>
-      <DitherReveal />
-      <Starfield />
-      <PixelClouds />
-      <ClickBurst />
-      <Sidebar />
-      <div className="main-shift relative z-[1]">
-        <main className="rise mx-auto w-full max-w-[600px] px-5 pb-40 pt-10 sm:pt-16 lg:pt-24">
+    <main className="rise mx-auto w-full max-w-[600px] px-5 pb-40 pt-10 sm:pt-16 lg:pt-24">
           <section className="scroll-mt-24" id="about">
             <div className="grid items-center gap-7 sm:grid-cols-[200px_1fr]">
-              <DitherAvatar alt={profile.name} dither="/images/profile-dither.png" src={profile.avatarUrl} />
+              <PixelAvatar alt={profile.name} src={profile.avatarUrl} />
               <div className="min-w-0">
                 <div className="flex items-start gap-3">
                   <div className="flex-1">
                     <h1 className="text-[22px] font-medium leading-tight tracking-tight">{profile.name}</h1>
-                    <p className="text-[15px] text-muted">{profile.headline}</p>
+                    <p className="text-[15px] text-muted">
+                      {profile.headline} <span className="text-faint">({profile.focus})</span>
+                    </p>
                   </div>
                   <a
                     aria-label="GitHub profile"
@@ -166,9 +100,15 @@ export default function Home() {
                     <GithubLogo size={16} />
                   </a>
                 </div>
-                <p className="mt-2 flex items-center gap-1.5 text-[13px] text-faint">
-                  <MapPin size={13} />
-                  {profile.location}
+                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-faint">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Buildings size={13} />
+                    {profile.company}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={13} />
+                    {profile.location}
+                  </span>
                 </p>
                 <div className="mt-4">
                   <AboutText paragraphs={about} />
@@ -178,18 +118,20 @@ export default function Home() {
 
             <div className="mt-10 grid grid-cols-3 gap-4 sm:gap-8">
               <Stat href="#projects" label="Projects shipped" value={<CountUp value={projects.length + research.length} />} />
-              <Stat href="#bootcamp" label="TM capstones" value={<CountUp delay={620} value={3} />} />
               <Stat
-                label="Data Engineer Associate"
+                href="#projects"
+                label="Live apps"
+                value={<CountUp delay={620} value={projects.filter((project) => project.live).length} />}
+              />
+              <Stat
+                label={`${certification.issuer} ${certification.title}`}
                 value={
                   <span className="inline-flex items-center gap-2">
-                    <Image
-                      alt=""
-                      className="h-[26px] w-auto"
-                      height={52}
-                      src="/images/data-engineer-associate-badge.png"
-                      width={42}
-                    />
+                    {certification.badge ? (
+                      <Image alt="DataCamp Certified Data Engineer badge" className="h-[30px] w-auto" height={60} src={certification.badge} width={49} />
+                    ) : (
+                      <Certificate className="text-accent" size={24} />
+                    )}
                     <span className="text-[17px] sm:text-[26px]">Certified</span>
                   </span>
                 }
@@ -197,26 +139,18 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="mt-14 scroll-mt-24" id="bootcamp">
-            <SectionHead meta="Oct to Dec 2026" title="Thinking Machines engineering bootcamp" />
-            <div className="mt-3">
-              <Capstones />
+          <section className="mt-12 scroll-mt-24" id="featured">
+            <h2 className="sr-only">Featured work</h2>
+            <div className="space-y-3">
+              {featured.map((item) => (
+                <FeatureCard item={item} key={item.title} />
+              ))}
             </div>
           </section>
 
           <section className="mt-20 scroll-mt-24" id="experience">
             <SectionHead title="Experience" />
-            <ul className="divide-y divide-line border-t border-line">
-              {experience.map((item) => (
-                <li className="flex items-baseline justify-between gap-4 py-3" key={item.role} title={item.detail}>
-                  <p className="min-w-0 text-[15px]">
-                    <span className="font-medium tracking-tight">{item.role}</span>
-                    <span className="text-muted"> · {item.company}</span>
-                  </p>
-                  <span className="shrink-0 text-xs text-faint">{item.period}</span>
-                </li>
-              ))}
-            </ul>
+            <ExperienceList />
           </section>
 
           <section className="mt-20 scroll-mt-24" id="projects">
@@ -248,21 +182,11 @@ export default function Home() {
             </div>
           </section>
 
-          <footer className="mt-20 flex flex-col gap-3 border-t border-line pt-6 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
-            <p>&copy; 2026 {profile.name}</p>
-            <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-              <a className="transition hover:text-ink" href={`mailto:${profile.email}`}>
-                Email
-              </a>
-              {socials.map((social) => (
-                <a className="transition hover:text-ink" href={social.href} key={social.label} rel="noreferrer" target="_blank">
-                  {social.label}
-                </a>
-              ))}
-            </nav>
-          </footer>
-        </main>
-      </div>
-    </>
+          <section className="mt-20 scroll-mt-24" id="github">
+            <GithubGrid />
+          </section>
+
+          <SiteFooter />
+    </main>
   );
 }
