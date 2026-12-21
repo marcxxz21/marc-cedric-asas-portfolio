@@ -51,7 +51,7 @@ export function ContactPopover({ compact = false }: { compact?: boolean }) {
       </button>
 
       {open ? (
-        <div className="pop-in absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-line bg-raised p-4 shadow-panel">
+        <div className="pop-in absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-line bg-raised grain p-4 shadow-panel">
           <p className="text-sm font-medium">Say hello</p>
           <p className="mt-1 text-[13px] leading-5 text-muted">
             Open to data engineering work, collaborations and talks.

@@ -208,11 +208,13 @@ export function Sidebar() {
   return (
     <>
       <aside
-        className={`fixed bottom-3 left-3 top-3 z-30 hidden rounded-2xl border border-line bg-panel p-3 shadow-panel transition-[width] duration-300 ease-out lg:block ${
-          collapsed ? "w-[68px]" : "w-[236px]"
+        className={`bezel fixed bottom-3 left-3 top-3 z-30 hidden transition-[width] duration-300 ease-out lg:block ${
+          collapsed ? "w-[80px]" : "w-[248px]"
         }`}
       >
-        <NavContent collapsed={collapsed} onToggle={toggleCollapsed} />
+        <div className="bezel-inner">
+          <NavContent collapsed={collapsed} onToggle={toggleCollapsed} />
+        </div>
       </aside>
 
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/85 px-4 py-3 backdrop-blur-md lg:hidden">
@@ -238,13 +240,15 @@ export function Sidebar() {
             onClick={() => setMobileOpen(false)}
             type="button"
           />
-          <aside className="absolute bottom-3 left-3 top-3 w-[260px] rounded-2xl border border-line bg-panel p-3 shadow-panel">
-            <NavContent
-              closeIcon
-              collapsed={false}
-              onNavigate={() => setMobileOpen(false)}
-              onToggle={() => setMobileOpen(false)}
-            />
+          <aside className="bezel absolute bottom-3 left-3 top-3 w-[270px]">
+            <div className="bezel-inner">
+              <NavContent
+                closeIcon
+                collapsed={false}
+                onNavigate={() => setMobileOpen(false)}
+                onToggle={() => setMobileOpen(false)}
+              />
+            </div>
           </aside>
         </div>
       ) : null}
