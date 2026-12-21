@@ -2,6 +2,8 @@ export const profile = {
   name: "Marc Cedric Asas",
   location: "Metro Manila, Philippines",
   roles: ["Applied Physics", "Data Engineer", "AI"],
+  headline: "Data and Analytics Engineer",
+  timezone: "Asia/Manila",
   affiliation: "University of the Philippines",
   email: "marcasas0521@gmail.com",
   avatarUrl: "/images/Profile.jpg",
@@ -37,78 +39,103 @@ export const techStack = [
   }
 ];
 
-export const projects = [
+export type Project = {
+  title: string;
+  summary: string;
+  kind: string;
+  href: string;
+  source: string;
+  live: boolean;
+  thumb?: string;
+  icon?: "database" | "dna" | "atom" | "eye" | "cards";
+};
+
+// Data, web and pipeline work. Live apps carry a screenshot thumbnail.
+export const projects: Project[] = [
   {
     title: "StockSage",
-    description: "Stock analysis and forecasting dashboard built with Next.js, FastAPI, yfinance, PyTorch, and RidgeCV for market research, prediction signals, and trade planning.",
+    summary: "Stock analysis and forecasting dashboard with prediction signals and trade planning",
+    kind: "Finance",
     href: "https://stocksage-dashboard-one.vercel.app",
     source: "https://github.com/marcxxz21/stocksage-dashboard",
-    tags: ["Next.js", "FastAPI", "PyTorch", "Finance", "Vercel"]
+    live: true,
+    thumb: "/images/projects/stocksage.jpg"
   },
   {
-    title: "Kalakbay", 
-    description: "Daily commute intelligence platform built with Next.js, Supabase, PostgreSQL, public mobility APIs, and route tracking features for saved routes, ride logs, commute insights, weather context, and live trip monitoring.",
+    title: "Kalakbay",
+    summary: "Daily commute platform with saved routes, ride logs, weather context and live trips",
+    kind: "Mobility",
     href: "https://lakbayloop.vercel.app/",
     source: "https://github.com/marcxxz21/kalakbay",
-    tags: ["TypeScript", "Next.js", "Vercel", "Supabase", "PostgreSQL", "APIs", "Recharts"]
+    live: true,
+    thumb: "/images/projects/kalakbay.jpg"
   },
   {
     title: "Brewline Sales Analytics",
-    description: "End-to-end retail sales analytics pipeline using Airflow, Python, PostgreSQL, Docker, and Vercel to clean transaction data, generate reports, and publish an online dashboard.",
+    summary: "Airflow pipeline that cleans retail transactions and publishes a sales dashboard",
+    kind: "Retail",
     href: "https://coffeeshopetl.vercel.app/",
     source: "https://github.com/marcxxz21/brewline-sales-analytics",
-    tags: ["Apache Airflow", "PostgreSQL", "Docker", "Python", "SQL", "Vercel"]
+    live: true,
+    thumb: "/images/projects/brewline.jpg"
   },
   {
-    title: "Philippine Earthquake Monitoring Pipeline",
-    description:
-      "Daily refreshed earthquake analytics pipeline built with Databricks, PySpark, Delta Lake, Kaggle API, and Spark SQL for Bronze-Silver-Gold data processing, seismic trend monitoring, and dashboard-ready insights.",
+    title: "Alon",
+    summary: "Philippine stock analytics with watchlists, portfolios and explainable signals",
+    kind: "Finance",
+    href: "https://alon-web.vercel.app",
+    source: "https://github.com/marcxxz21/alon",
+    live: true,
+    thumb: "/images/projects/alon.jpg"
+  },
+  {
+    title: "PH Earthquake Pipeline",
+    summary: "Daily Databricks and Delta Lake pipeline for seismic trend monitoring",
+    kind: "Databricks",
     href: "https://github.com/marcxxz21/ph_earthquake_pipeline",
     source: "https://github.com/marcxxz21/ph_earthquake_pipeline",
-    tags: ["Databricks", "PySpark", "Delta Lake", "Spark SQL", "Databricks Jobs", "Dashboards"]
+    live: false,
+    icon: "database"
   }
 ];
 
-export const allProjects = [
-  ...projects,
+// Applied physics and machine learning research.
+export const research: Project[] = [
   {
-    title: "Alon",
-    description: "Philippine stock analytics platform built with Next.js, Supabase, Airflow, dbt, and Python ETL/ML pipelines for watchlists, portfolios, market insights, and explainable prediction signals.",
-    href: "https://alon-web.vercel.app",
-    source: "https://github.com/marcxxz21/alon",
-    tags: ["TypeScript", "Next.js", "Vercel", "Supabase", "Airflow", "dbt", "Python"]
-  },
-  {
-    title: "Glioma Classification using Regularized Logistic Regression (TCGA Data)",
-    description:
-      "This project applies regularized logistic regression to classify glioma subtypes using high-dimensional genomic data from The Cancer Genome Atlas (TCGA). It focuses on improving model performance and interpretability through feature selection and regularization techniques.",
-    href: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
-    source: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
-    tags: ["Python", "NumPy", "Pandas", "Scikit-learn", "Matplotlib", "Seaborn"]
-  },
-  {
-    title: "MATLAB-Based 3D Mammography Phantom with MGD Calculation",
-    description:
-      "This project presents a MATLAB-based three-dimensional mammography phantom designed using voxel-based modeling to simulate realistic breast anatomy and imaging conditions. The system integrates physics-based Mean Glandular Dose (MGD) calculations using the Dance model and is validated against Philippine Diagnostic Reference Levels (DRLs).",
+    title: "3D Mammography Phantom",
+    summary: "Voxel breast phantom with Mean Glandular Dose checked against PH reference levels",
+    kind: "MATLAB",
     href: "https://github.com/marcxxz21/MATLAB-Based-Three-Dimensional-Mammography-Phantom-Model",
     source: "https://github.com/marcxxz21/MATLAB-Based-Three-Dimensional-Mammography-Phantom-Model",
-    tags: ["MATLAB"]
+    live: false,
+    icon: "atom"
   },
   {
-    title: "Diabetic Retinopathy Classification using CNNs and ResNet-50 (PyTorch)",
-    description:
-      "This project focuses on automated detection and classification of diabetic retinopathy from retinal fundus images using deep learning. It compares a custom Convolutional Neural Network (CNN) with a fine-tuned ResNet-50 model leveraging transfer learning.",
+    title: "Diabetic Retinopathy Classification",
+    summary: "Custom CNN compared with a fine-tuned ResNet-50 on retinal fundus images",
+    kind: "PyTorch",
     href: "https://github.com/marcxxz21/Diabetic-Retinopathy-Classification-Using-CNNs-and-ResNet-50-PyTorch-",
     source: "https://github.com/marcxxz21/Diabetic-Retinopathy-Classification-Using-CNNs-and-ResNet-50-PyTorch-",
-    tags: ["Python", "PyTorch", "Torchvision", "NumPy", "Matplotlib", "PIL"]
+    live: false,
+    icon: "eye"
   },
   {
-    title: "Blackjack Hi-Lo Enhancement with Bayesian Inference",
-    description:
-      "This project implements a Python-based simulation that enhances the traditional Hi-Lo card counting system in blackjack using Bayesian inference. By integrating probabilistic reasoning with classic counting methods, it improves betting strategies and decision-making over long simulations.",
+    title: "Glioma Classification",
+    summary: "Regularized logistic regression on high-dimensional TCGA genomic data",
+    kind: "scikit-learn",
+    href: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
+    source: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
+    live: false,
+    icon: "dna"
+  },
+  {
+    title: "Blackjack Hi-Lo with Bayesian Inference",
+    summary: "Simulation that adds Bayesian reasoning to Hi-Lo card counting and bet sizing",
+    kind: "Python",
     href: "https://github.com/marcxxz21/Hi-Lo-Card-Counting-Model",
     source: "https://github.com/marcxxz21/Hi-Lo-Card-Counting-Model",
-    tags: ["Python", "NumPy", "Pandas"]
+    live: false,
+    icon: "cards"
   }
 ];
 
@@ -116,22 +143,56 @@ export const experience = [
   {
     role: "Data and Analytics Engineer",
     company: "Thinking Machines",
-    year: "2026",
+    period: "2026 to Present",
     detail: "Working on data systems, analytics engineering, and practical AI workflows."
   },
   {
     role: "Member",
     company: "Data Engineering Pilipinas",
-    year: "2026",
+    period: "2026 to Present",
     detail: "Community member focused on data engineering practice in the Philippines."
   },
   {
-    role: "Applied Physics",
+    role: "BS Applied Physics",
     company: "University of the Philippines",
-    year: "Present",
+    period: "Present",
     detail: "Physics-based problem solving, modeling, computation, and research methods."
   }
 ];
+
+// Capstones from the Thinking Machines engineering bootcamp (Oct to Dec 2026).
+// Repos are private, so these cards describe the work without linking to it.
+export const capstones = {
+  genai: {
+    label: "GenAI capstone",
+    title: "Friday, a RAG assistant for card support agents",
+    detail:
+      "Streamlit and FastAPI over Azure OpenAI, ChromaDB and PostgreSQL. Every answer cites its sources, and answers without a valid citation are withheld.",
+    metric: "27/27",
+    metricLabel: "eval cases passed",
+    citations: ["S1", "S2", "S3", "C1"]
+  },
+  de: {
+    label: "DE capstone",
+    title: "Medallion pipeline with a data-quality review store",
+    detail: "Dagster and PostgreSQL, idempotent publishing with read-back checks.",
+    metric: "1,975",
+    metricLabel: "tests, 97% coverage",
+    layers: [
+      { name: "Bronze", rows: 416 },
+      { name: "Silver", rows: 207 },
+      { name: "Gold", rows: 207 }
+    ]
+  },
+  infra: {
+    label: "Infra capstone",
+    title: "Azure VM and managed Postgres through Terraform",
+    detail: "GitHub Actions with gated apply and destroy, and verification inside the pipeline.",
+    metric: "$75.95",
+    metricLabel: "per month, 38% of budget",
+    budgetShare: 0.38
+  }
+};
 
 export const memberships = [
   {

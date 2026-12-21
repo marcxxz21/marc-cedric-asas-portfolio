@@ -1,0 +1,236 @@
+"use client";
+
+import {
+  Briefcase,
+  GithubLogo,
+  GraduationCap,
+  ImageSquare,
+  InstagramLogo,
+  LinkedinLogo,
+  List,
+  SidebarSimple,
+  SquaresFour,
+  Stack,
+  Student,
+  User,
+  UsersThree,
+  X
+} from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { ContactPopover } from "@/components/contact-popover";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { profile, projects, research, techStack } from "@/lib/portfolio-data";
+
+const sections = [
+  { id: "about", label: "About", icon: User },
+  { id: "bootcamp", label: "Bootcamp", icon: Student, count: 3 },
+  { id: "experience", label: "Experience", icon: Briefcase },
+  { id: "projects", label: "Projects", icon: SquaresFour, count: projects.length },
+  { id: "research", label: "Research", icon: GraduationCap, count: research.length },
+  { id: "stack", label: "Stack", icon: Stack, count: techStack.reduce((sum, group) => sum + group.items.length, 0) },
+  { id: "gallery", label: "Gallery", icon: ImageSquare }
+];
+
+const elsewhere = [
+  { label: "GitHub", href: "https://github.com/marcxxz21", icon: GithubLogo },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/marc-cedric-asas-3a2a1036a/", icon: LinkedinLogo },
+  { label: "Instagram", href: "https://www.instagram.com/marc.xxz/", icon: InstagramLogo },
+  { label: "DE Pilipinas", href: "https://www.linkedin.com/company/data-engineering-pilipinas/", icon: UsersThree }
+];
+
+function useActiveSection() {
+  const [active, setActive] = useState("about");
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px" }
+    );
+    sections.forEach(({ id }) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, []);
+  return active;
+}
+
+function LocalTime() {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    const format = () =>
+      new Intl.DateTimeFormat("en-PH", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: profile.timezone
+      }).format(new Date());
+    setTime(format());
+    const timer = setInterval(() => setTime(format()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span className="tabular text-xs text-faint" title="Local time in Manila">
+      {time ?? "GMT+8"}
+    </span>
+  );
+}
+
+function NavContent({
+  collapsed,
+  onNavigate,
+  onToggle,
+  closeIcon
+}: {
+  collapsed: boolean;
+  onNavigate?: () => void;
+  onToggle: () => void;
+  closeIcon?: boolean;
+}) {
+  const active = useActiveSection();
+  const itemClass = (isActive: boolean) =>
+    `group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition ${
+      isActive ? "bg-line/60 text-ink" : "text-muted hover:bg-line/40 hover:text-ink"
+    } ${collapsed ? "justify-center" : ""}`;
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className={`flex items-center px-2 pt-1 ${collapsed ? "justify-center" : "justify-between"}`}>
+        {collapsed ? null : (
+          <a className="text-[15px] font-medium tracking-tight" href="#about" onClick={onNavigate}>
+            {profile.name}
+          </a>
+        )}
+        <button
+          aria-label={closeIcon ? "Close menu" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="inline-flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-line/50 hover:text-ink"
+          onClick={onToggle}
+          type="button"
+        >
+          {closeIcon ? <X size={17} /> : <SidebarSimple size={17} />}
+        </button>
+      </div>
+
+      <div className={`mt-5 ${collapsed ? "flex justify-center" : ""}`}>
+        <ContactPopover compact={collapsed} />
+      </div>
+
+      <nav aria-label="Sections" className="mt-5 space-y-0.5">
+        {sections.map(({ id, label, icon: Icon, count }) => (
+          <a
+            aria-current={active === id ? "true" : undefined}
+            className={itemClass(active === id)}
+            href={`#${id}`}
+            key={id}
+            onClick={onNavigate}
+            title={collapsed ? label : undefined}
+          >
+            <Icon size={16} />
+            {collapsed ? null : (
+              <>
+                <span className="flex-1">{label}</span>
+                {count ? <span className="tabular text-[11px] text-faint">{count}</span> : null}
+              </>
+            )}
+          </a>
+        ))}
+      </nav>
+
+      {collapsed ? null : <p className="mt-6 px-2.5 text-xs text-faint">Elsewhere</p>}
+      <nav aria-label="Elsewhere" className={`space-y-0.5 ${collapsed ? "mt-6 border-t border-line pt-4" : "mt-2"}`}>
+        {elsewhere.map(({ label, href, icon: Icon }) => (
+          <a
+            className={itemClass(false)}
+            href={href}
+            key={label}
+            rel="noreferrer"
+            target="_blank"
+            title={collapsed ? label : undefined}
+          >
+            <Icon size={16} />
+            {collapsed ? null : <span>{label}</span>}
+          </a>
+        ))}
+      </nav>
+
+      <div
+        className={`mt-auto flex items-center border-t border-line px-2 pt-3 ${
+          collapsed ? "flex-col gap-2" : "justify-between"
+        }`}
+      >
+        {collapsed ? null : <LocalTime />}
+        <ThemeToggle />
+      </div>
+    </div>
+  );
+}
+
+export function Sidebar() {
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setCollapsed(window.localStorage.getItem("sidebar") === "collapsed");
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.sidebar = collapsed ? "collapsed" : "open";
+  }, [collapsed]);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+  }, [mobileOpen]);
+
+  function toggleCollapsed() {
+    const next = !collapsed;
+    setCollapsed(next);
+    window.localStorage.setItem("sidebar", next ? "collapsed" : "open");
+  }
+
+  return (
+    <>
+      <aside
+        className={`fixed bottom-3 left-3 top-3 z-30 hidden rounded-2xl border border-line bg-panel p-3 shadow-panel transition-[width] duration-300 ease-out lg:block ${
+          collapsed ? "w-[68px]" : "w-[236px]"
+        }`}
+      >
+        <NavContent collapsed={collapsed} onToggle={toggleCollapsed} />
+      </aside>
+
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/85 px-4 py-3 backdrop-blur-md lg:hidden">
+        <a className="text-[15px] font-medium tracking-tight" href="#about">
+          {profile.name}
+        </a>
+        <button
+          aria-expanded={mobileOpen}
+          aria-label="Open menu"
+          className="inline-flex size-9 items-center justify-center rounded-lg border border-line text-ink"
+          onClick={() => setMobileOpen(true)}
+          type="button"
+        >
+          <List size={18} />
+        </button>
+      </header>
+
+      {mobileOpen ? (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            aria-label="Close menu"
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setMobileOpen(false)}
+            type="button"
+          />
+          <aside className="absolute bottom-3 left-3 top-3 w-[260px] rounded-2xl border border-line bg-panel p-3 shadow-panel">
+            <NavContent
+              closeIcon
+              collapsed={false}
+              onNavigate={() => setMobileOpen(false)}
+              onToggle={() => setMobileOpen(false)}
+            />
+          </aside>
+        </div>
+      ) : null}
+    </>
+  );
+}

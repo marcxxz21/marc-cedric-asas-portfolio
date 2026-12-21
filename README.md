@@ -1,6 +1,6 @@
 # Marc Cedric Asas Portfolio
 
-A Vercel-ready portfolio template for Marc Cedric Asas, designed around a quiet editorial resume layout inspired by the provided references.
+Personal portfolio of Marc Cedric Asas: a floating sidebar, a narrow single column, and light and dark themes. Live at https://marccedricasas.vercel.app.
 
 ## Stack
 
