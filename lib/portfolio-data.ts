@@ -250,6 +250,7 @@ export const featured: Featured[] = [
     title: "Mako",
     detail: "Menu bar assistant that opens files and rewrites text with on-device AI.",
     meta: "Swift · SwiftUI",
+    href: "https://github.com/marcxxz21/mako",
     motif: "shark",
     palette: ["#0e2559", "#163a86", "#2252b5"],
     ink: "#eaf1ff",

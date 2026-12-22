@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Buildings, Certificate, GithubLogo, MapPin } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import { AboutText } from "@/components/about-text";
+import { FeatureCarousel } from "@/components/feature-carousel";
 import { GalleryStrip } from "@/components/gallery-strip";
 import { GithubGrid } from "@/components/github-grid";
 import { ProjectList } from "@/components/project-list";
@@ -62,7 +63,11 @@ function FeatureCard({ item }: { item: Featured }) {
         <p className="tabular mt-2 text-xs text-[var(--f-ink)]/80">{item.meta}</p>
       </div>
       {item.href ? (
-        <ArrowRight className="feature-arrow absolute right-5 top-1/2 -translate-y-1/2" size={16} />
+        // On phones the shark's face fills the right side, so its arrow moves up to the corner.
+        <ArrowRight
+          className={`feature-arrow absolute right-5 top-1/2 -translate-y-1/2 ${item.motif === "shark" ? "max-sm:top-5" : ""}`}
+          size={16}
+        />
       ) : null}
     </>
   );
@@ -144,12 +149,11 @@ export default function Home() {
           </section>
 
           <section className="mt-12 scroll-mt-24" id="featured">
-            <h2 className="sr-only">Featured work</h2>
-            <div className="space-y-3">
+            <FeatureCarousel title="Featured">
               {featured.map((item) => (
                 <FeatureCard item={item} key={item.title} />
               ))}
-            </div>
+            </FeatureCarousel>
           </section>
 
           <section className="mt-20 scroll-mt-24" id="experience">
