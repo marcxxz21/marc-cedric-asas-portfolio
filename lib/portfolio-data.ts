@@ -86,6 +86,8 @@ export const projects: Project[] = [
     title: "Mako",
     summary: "Mac menu bar assistant that opens files and rewrites text, using Apple's on-device AI",
     kind: "macOS",
+    href: "https://github.com/marcxxz21/mako",
+    source: "https://github.com/marcxxz21/mako",
     live: false,
     thumb: "/images/projects/mako.jpg"
   },
