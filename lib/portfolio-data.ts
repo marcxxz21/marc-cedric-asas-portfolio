@@ -13,9 +13,9 @@ export const profile = {
 };
 
 export const about = [
-  "I'm an Engineering Consultant at Thinking Machines, on the data and GenAI side. Most of what I build is data pipelines and AI apps. I want pipelines you can rerun without breaking anything, and AI answers that tell you where they came from.",
-  "Before this I studied Applied Physics at UP and graduated cum laude in 2026. Physics got me used to starting with a simple model, testing it, and only then making it fancier. I still work that way.",
-  "These days I'm learning more about LLM evals and agents. Outside work I build side projects, mostly finance dashboards like StockSage and Alon."
+  "I build data pipelines and AI apps at Thinking Machines. I'm passionate about solving complex problems and turning them into practical solutions that scale.",
+  "I graduated cum laude in Applied Physics from UP in 2026. There, I modelled radiation dose in mammography and trained neural networks to classify retina photos. Physics taught me to break hard problems down, test everything, and keep learning.",
+  "I want to be a well-rounded engineer who combines technical skill, analytical thinking and an understanding of the business. Right now I'm sharpening my skills in LLM evals and agents. Outside work, I learn by building: StockSage forecasts stock prices, and Alon tracks the Philippine market."
 ];
 
 export const certification = {

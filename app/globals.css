@@ -74,11 +74,6 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* Bio fades out at the bottom while collapsed. */
-.fade-bottom {
-  mask-image: linear-gradient(to bottom, black 45%, transparent);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
