@@ -7,7 +7,7 @@ const PIXEL = 3; // one motif pixel on screen, in CSS px
 const FPS = 20; // stepped motion, like a little LCD
 const HOVER_SPEED = 2.2; // the scene runs faster while the card is hovered
 
-type Motif = "chat" | "candles" | "seismo";
+type Motif = "chat" | "candles" | "seismo" | "shark";
 type Paint = (
   x: number,
   y: number,
@@ -382,7 +382,215 @@ function drawSeismo({ paint, cols, rows, t, ink }: Scene) {
   }
 }
 
-const DRAW = { chat: drawChat, candles: drawCandles, seismo: drawSeismo };
+// Mako: rough text drifts into the shark's mouth, it chews, and the tidy version types out in
+// its fin-topped popup. The googly eyes follow whatever is moving. Loops every 9 seconds.
+const HEAD = 28; // the face is drawn on a 28x28 grid, after the app icon
+const ROUGH = [
+  { y: 0, x: 1, words: [5, 3, 7, 4], wobble: [0, 1, 0, -1] },
+  { y: 5, x: 0, words: [3, 6, 4, 5], wobble: [1, 0, -1, 1] },
+];
+const WORDS = ROUGH.flatMap((line) => {
+  let x = line.x;
+  return line.words.map((width, i) => {
+    const word = { x, y: 3 + line.y + line.wobble[i], width };
+    x += width + 2;
+    return word;
+  });
+});
+const BUBBLES = Array.from({ length: 9 }, mulberry32(17));
+
+function drawFace(
+  paint: Paint,
+  ox: number,
+  oy: number,
+  jaw: number, // 0 shut, 1 wide open
+  look: [number, number],
+  blink: boolean,
+) {
+  const inBody = (x: number, y: number) => {
+    const dx = Math.max(0, Math.abs(x - 13.5) - 6.5);
+    const dy = Math.max(0, Math.abs(y - 13.5) - 6.5);
+    return dx * dx + dy * dy < 7.4 ** 2;
+  };
+  const curve = (x: number) => ((x - 13.5) / 13.5) ** 2;
+  for (let y = 0; y < HEAD; y++) {
+    for (let x = 0; x < HEAD; x++) {
+      if (!inBody(x, y)) continue;
+      const belly = y > 13.5 + curve(x) * 4.8;
+      const shade = y / HEAD + (bayer(x, y) - 0.5) * 0.16;
+      let color = belly
+        ? shade > 0.88
+          ? "#b9c8e8"
+          : "#eef3fd"
+        : shade < 0.2
+          ? "#6ba0ff"
+          : shade < 0.45
+            ? "#4a86f2"
+            : "#2f63d4";
+      // Mouth: a grin that drops open. A dark outline all round keeps the teeth off the chin.
+      const lip = Math.round(16 + curve(x) * 1.6);
+      const across = 1 - ((x - 13.5) / 11.8) ** 2;
+      if (across > 0) {
+        const floor = Math.round(lip + (3 + jaw * 6.5) * Math.sqrt(across));
+        if (y >= lip && y <= floor) {
+          color = "#080c18";
+          const upper = y - lip; // 0 on the top outline
+          const lower = floor - y; // 0 on the bottom outline
+          const room = floor - lip;
+          if (upper > 0 && lower > 0) {
+            const slot = (x + 2) % 4; // teeth are 3 wide with a 1px gap
+            const tip = slot === 1;
+            if (room > 5 && Math.abs(x - 13.5) < 5 && lower < 4)
+              color = "#f27463";
+            if (slot < 3 && upper <= (tip ? 3 : 2) && upper < room - 1)
+              color = "#ffffff";
+            const fang = Math.min(Math.abs(x - 6), Math.abs(x - 21));
+            if (room > 5 && fang < 2 && lower <= 3 - fang) color = "#ffffff";
+          }
+        }
+      }
+      paint(ox + x, oy + y, 1, 1, color);
+    }
+  }
+  // Gills and nostrils.
+  [0, 2].forEach((dx) => {
+    paint(ox + 1 + dx, oy + 13, 1, 3, "#142a63");
+    paint(ox + 26 - dx, oy + 13, 1, 3, "#142a63");
+  });
+  paint(ox + 12, oy + 15, 1, 1, "#4a5364");
+  paint(ox + 15, oy + 15, 1, 1, "#4a5364");
+  // Mismatched eyes. Pupils sit on whole pixels, offset toward what it is watching.
+  const eyes = [
+    { x: 8, y: 9, r: 3.6, size: 3 },
+    { x: 18, y: 8, r: 4.6, size: 5 },
+  ];
+  eyes.forEach((eye) => {
+    const half = (eye.size - 1) / 2;
+    const travel = eye.r - half - 0.6;
+    const px = Math.round(eye.x + look[0] * travel);
+    const py = Math.round(eye.y + look[1] * travel);
+    const reach = Math.floor(eye.r);
+    for (let y = eye.y - reach; y <= eye.y + reach; y++) {
+      for (let x = eye.x - reach; x <= eye.x + reach; x++) {
+        if (Math.hypot(x - eye.x, y - eye.y) > eye.r) continue;
+        const dx = Math.abs(x - px);
+        const dy = Math.abs(y - py);
+        const corner = eye.size > 3 && dx === half && dy === half;
+        let color = "#ffffff";
+        if (blink) color = y === eye.y ? "#0b1020" : "#4a86f2";
+        else if (dx <= half && dy <= half && !corner) color = "#0b1020";
+        paint(ox + x, oy + y, 1, 1, color);
+      }
+    }
+    // Glint, top right of the pupil.
+    if (!blink) paint(ox + px + 1, oy + py - 1, 1, 1, "#ffffff");
+  });
+  // Eyebrows: one low, one raised.
+  paint(ox + 5, oy + 3, 4, 1, "#0b1020");
+  paint(ox + 9, oy + 4, 2, 1, "#0b1020");
+  paint(ox + 16, oy + 1, 5, 1, "#0b1020");
+  paint(ox + 21, oy + 2, 1, 1, "#0b1020");
+}
+
+function drawShark({ paint, cols, rows, t, ink }: Scene) {
+  const s = t % 9;
+  const o = clamp(s / 0.4) * (s > 8.4 ? 1 - (s - 8.4) / 0.6 : 1);
+  const ox = cols - HEAD - 1;
+  const oy =
+    Math.round((rows - HEAD) / 2) + Math.round(Math.sin(t * 1.6) * 0.9);
+  const mouth: [number, number] = [ox + 11, oy + 20];
+
+  // Bubbles drifting up behind everything.
+  BUBBLES.forEach((seed, i) => {
+    const x = Math.floor(seed * cols + Math.sin(t + i) * 1.2);
+    const y = rows - Math.floor((t * (3 + seed * 4) + i * 11) % (rows + 4));
+    paint(x, y, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, `${ink}30`);
+  });
+
+  // Rough text, eaten word by word.
+  let jaw = 0.12;
+  let look: [number, number] = [-0.8, -0.3];
+  const flying: [number, number, number][] = [];
+  WORDS.forEach((word, i) => {
+    const leaves = 1.4 + i * 0.27;
+    const flight = clamp((s - leaves) / 0.55);
+    if (flight >= 1) return;
+    const typed = clamp((s - 0.2 - i * 0.09) / 0.15);
+    if (flight <= 0) {
+      paint(
+        word.x,
+        word.y,
+        Math.round(word.width * typed),
+        2,
+        `${DOWN}${a(0.9 * o)}`,
+      );
+      return;
+    }
+    const ease = flight * flight;
+    flying.push([
+      Math.round(word.x + (mouth[0] - word.x) * ease),
+      Math.round(
+        word.y + (mouth[1] - word.y) * ease - Math.sin(flight * Math.PI) * 3,
+      ),
+      Math.max(1, Math.round(word.width * (1 - ease * 0.6))),
+    ]);
+  });
+  if (s > 1.3 && s < 4) {
+    // Snaps once per word.
+    jaw = 0.35 + 0.65 * Math.abs(Math.cos(((s - 1.4) / 0.27) * Math.PI * 0.5));
+    look = [-0.9, 0.2 + Math.sin(s * 6) * 0.3];
+  } else if (s >= 4 && s < 4.9) {
+    // Chewing, eyes rolling.
+    jaw = Math.floor(s * 9) % 2 ? 0.05 : 0.25;
+    look = [Math.cos(s * 11) * 0.8, Math.sin(s * 11) * 0.8];
+  }
+
+  // The popup, with its dorsal fin, and the tidy lines typing out.
+  const boxW = Math.min(30, ox - 3);
+  const boxY = 17;
+  const boxH = rows - boxY - 3;
+  const rise = Math.round((1 - clamp((s - 4.7) / 0.25)) * 4);
+  if (s > 4.7) {
+    const y = boxY + rise;
+    paint(4, y - 3, 1, 1, `#5b93f7${a(o)}`);
+    paint(4, y - 2, 2, 1, `#5b93f7${a(o)}`);
+    paint(4, y - 1, 4, 1, `#5b93f7${a(o)}`);
+    paint(0, y, boxW, 4, `#3f78ea${a(o)}`);
+    paint(0, y + 4, boxW, boxH - 4, `#081024${a(0.85 * o)}`);
+    paint(2, y + 1, Math.round(boxW * 0.45), 1, `${ink}${a(0.85 * o)}`);
+    const widths = [boxW - 5, boxW - 9, boxW - 6, Math.round(boxW * 0.4)];
+    const typed = clamp((s - 5) / 1.6) * widths.length;
+    widths.forEach((width, i) => {
+      const lineY = y + 7 + i * 4;
+      if (lineY > y + boxH - 3) return;
+      const shown = Math.round(width * clamp(typed - i));
+      if (shown > 0) paint(2, lineY, shown, 1, `${ink}${a(0.95 * o)}`);
+      if (typed > i && typed < i + 1) {
+        paint(3 + shown, lineY - 1, 1, 3, `${ink}${a(o)}`);
+        look = [-0.9 + (shown / width) * 0.4, 0.2 + i * 0.2];
+      }
+    });
+    if (s > 6.8) {
+      const pop = s < 6.95 ? 1 : 0;
+      [2, 3, 4, 3, 2, 1, 0].forEach((dy, dx) =>
+        paint(boxW - 9 + dx, y + boxH - 7 + dy - pop, 1, 2, `${UP}${a(o)}`),
+      );
+      jaw = 0.75; // big grin
+      look = [-0.3, 0.1];
+    }
+  }
+
+  const blink = (s > 7.6 && s < 7.75) || (s > 0.7 && s < 0.82);
+  drawFace(paint, ox, oy, jaw, look, blink);
+  flying.forEach(([x, y, width]) => paint(x, y, width, 2, DOWN));
+}
+
+const DRAW = {
+  chat: drawChat,
+  candles: drawCandles,
+  seismo: drawSeismo,
+  shark: drawShark,
+};
 
 export function PixelMotif({
   motif,
@@ -401,7 +609,7 @@ export function PixelMotif({
     if (!element || !context) return;
     let cols = 0;
     let rows = 0;
-    let t = motif === "chat" ? 6.8 : 12; // start mid-story so a still frame reads well
+    let t = motif === "chat" ? 6.8 : motif === "shark" ? 7.2 : 12; // start mid-story so a still frame reads well
     let speed = 1;
     let targetSpeed = 1;
     const paint: Paint = (x, y, w, h, color) => {

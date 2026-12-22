@@ -83,6 +83,13 @@ export const projects: Project[] = [
     thumb: "/images/projects/kalakbay.jpg"
   },
   {
+    title: "Mako",
+    summary: "Mac menu bar assistant that opens files and rewrites text, using Apple's on-device AI",
+    kind: "macOS",
+    live: false,
+    thumb: "/images/projects/mako.jpg"
+  },
+  {
     title: "Brewline Sales Analytics",
     summary: "Airflow pipeline that cleans coffee shop sales data and feeds a dashboard",
     kind: "Retail",
@@ -99,13 +106,6 @@ export const projects: Project[] = [
     source: "https://github.com/marcxxz21/alon",
     live: true,
     thumb: "/images/projects/alon.jpg"
-  },
-  {
-    title: "Mako",
-    summary: "Mac menu bar assistant that opens files and rewrites text, using Apple's on-device AI",
-    kind: "macOS",
-    live: false,
-    thumb: "/images/projects/mako.jpg"
   },
   {
     title: "PH Earthquake Pipeline",
@@ -195,7 +195,7 @@ export type Featured = {
   detail: string;
   meta: string;
   href?: string;
-  motif: "chat" | "candles" | "seismo";
+  motif: "chat" | "candles" | "seismo" | "shark";
   palette: [string, string, string];
   ink: string;
   soft: string;
@@ -233,6 +233,16 @@ export const featured: Featured[] = [
     palette: ["#2b1410", "#401c15", "#5a271b"],
     ink: "#f8ebe6",
     soft: "#d6b0a4"
+  },
+  {
+    eyebrow: "macOS app",
+    title: "Mako",
+    detail: "Menu bar assistant that opens files and rewrites text with on-device AI.",
+    meta: "Swift · SwiftUI",
+    motif: "shark",
+    palette: ["#0e2559", "#163a86", "#2252b5"],
+    ink: "#eaf1ff",
+    soft: "#b9cbf2"
   }
 ];
 
