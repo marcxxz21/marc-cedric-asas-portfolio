@@ -50,7 +50,7 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-16 scroll-mt-24" id="achievements">
-        <SectionHead meta={String(achievements.length).padStart(2, "0")} title="Achievements" />
+        <SectionHead meta={achievements.length} title="Achievements" />
         <AchievementList />
       </section>
 

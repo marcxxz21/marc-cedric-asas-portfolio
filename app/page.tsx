@@ -54,7 +54,7 @@ function FeatureCard({ item }: { item: Featured }) {
         motif={item.motif}
       />
       <div className={`relative max-w-[56%] max-sm:max-w-none ${item.href ? "max-sm:pr-7" : ""}`}>
-        <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--f-soft)]">{item.eyebrow}</p>
+        <p className="text-xs text-[var(--f-soft)]">{item.eyebrow}</p>
         <h3 className="mt-1.5 text-[17px] font-medium tracking-tight">{item.title}</h3>
         <p className="mt-1 text-[13px] leading-5 text-[var(--f-soft)]">{item.detail}</p>
         <p className="tabular mt-2 text-xs text-[var(--f-ink)]/80">{item.meta}</p>
@@ -119,7 +119,7 @@ export default function Home() {
             </div>
 
             <div className="mt-10 grid grid-cols-3 gap-4 sm:gap-8">
-              <Stat href="#projects" label="Projects shipped" value={<CountUp value={projects.length + research.length} />} />
+              <Stat href="#projects" label="Projects and research" value={<CountUp value={projects.length + research.length} />} />
               <Stat
                 href="#projects"
                 label="Live apps"
@@ -156,17 +156,17 @@ export default function Home() {
           </section>
 
           <section className="mt-16 scroll-mt-24" id="achievements">
-            <SectionHead meta={String(achievements.length).padStart(2, "0")} title="Achievements" />
+            <SectionHead meta={achievements.length} title="Achievements" />
             <AchievementList />
           </section>
 
           <section className="mt-20 scroll-mt-24" id="projects">
-            <SectionHead meta={String(projects.length).padStart(2, "0")} title="Projects" />
+            <SectionHead meta={projects.length} title="Projects" />
             <ProjectList initial={3} items={projects} />
           </section>
 
           <section className="mt-16 scroll-mt-24" id="research">
-            <SectionHead meta={String(research.length).padStart(2, "0")} title="Research" />
+            <SectionHead meta={research.length} title="Research" />
             <ProjectList initial={2} items={research} />
           </section>
 

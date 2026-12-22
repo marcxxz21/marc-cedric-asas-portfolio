@@ -74,7 +74,7 @@ export const projects: Project[] = [
   },
   {
     title: "Kalakbay",
-    summary: "Commute app for saving routes, logging rides and checking the weather before you leave",
+    summary: "Commute app for saving routes, logging rides and checking the weather",
     kind: "Mobility",
     href: "https://lakbayloop.vercel.app/",
     source: "https://github.com/marcxxz21/kalakbay",
@@ -134,7 +134,7 @@ export const research: Project[] = [
   },
   {
     title: "Glioma Classification",
-    summary: "Logistic regression on TCGA gene data, with regularization to handle thousands of features",
+    summary: "Logistic regression on TCGA gene data, regularized for thousands of features",
     kind: "scikit-learn",
     href: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
     source: "https://github.com/marcxxz21/Glioma-Classification-Using-Regularized-Logistic-Regression-on-TCGA-Genomic-Data",
@@ -268,12 +268,12 @@ export const gallery: { title: string; image: string; position: string; wide?: b
   },
   {
     title: "StockSage presentation",
-    image: "/images/gallery-1.png",
+    image: "/images/gallery-1.jpg",
     position: "50% 50%"
   },
   {
     title: "Mammography phantom research",
-    image: "/images/gallery-2.png",
+    image: "/images/gallery-2.jpg",
     position: "50% 50%"
   }
 ];
@@ -283,7 +283,7 @@ export const aboutPhotos = [
   { src: "/images/about-cafe.jpg", alt: "Marc at a café", position: "50% 55%" },
   { src: "/images/gallery-pg-next.jpg", alt: "Marc at P&G NEXT 2026", position: "38% 50%" },
   { src: "/images/gallery-tm-office.jpg", alt: "Marc at the Thinking Machines office", position: "60% 40%" },
-  { src: "/images/gallery-1.png", alt: "Marc presenting StockSage", position: "50% 50%" },
+  { src: "/images/gallery-1.jpg", alt: "Marc presenting StockSage", position: "50% 50%" },
   { src: "/images/gallery-tm-lounge.jpg", alt: "Marc in the Thinking Machines lounge", position: "50% 40%" },
-  { src: "/images/gallery-2.png", alt: "Marc presenting his mammography phantom research", position: "40% 50%" }
+  { src: "/images/gallery-2.jpg", alt: "Marc presenting his mammography phantom research", position: "40% 50%" }
 ];

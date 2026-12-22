@@ -10,10 +10,10 @@ import {
   InstagramLogo,
   LinkedinLogo,
   List,
+  PushPin,
   SidebarSimple,
   SquaresFour,
   Stack,
-  Sparkle,
   Trophy,
   User,
   X
@@ -27,7 +27,7 @@ import { achievements, featured, profile, projects, research, techStack } from "
 
 const sections = [
   { id: "about", label: "About", icon: User },
-  { id: "featured", label: "Featured", icon: Sparkle, count: featured.length },
+  { id: "featured", label: "Featured", icon: PushPin, count: featured.length },
   { id: "experience", label: "Experience", icon: Briefcase },
   { id: "achievements", label: "Achievements", icon: Trophy, count: achievements.length },
   { id: "projects", label: "Projects", icon: SquaresFour, count: projects.length },

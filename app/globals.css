@@ -8,8 +8,8 @@
   --panel: #fdfdfc;
   --raised: #ffffff;
   --ink: #1c1b19;
-  --muted: #6e6a63;
-  --faint: #8f8a82;
+  --muted: #5c5852;
+  --faint: #66625b;
   --line: #e4e1db;
   --accent: #2f6f5e;
   --cloud-rim: #ffffff;
@@ -25,8 +25,8 @@ html[data-theme="dark"] {
   --panel: #191918;
   --raised: #1f1f1d;
   --ink: #ecebe7;
-  --muted: #9a968f;
-  --faint: #7a766f;
+  --muted: #aba79f;
+  --faint: #9e9a92;
   --line: #292826;
   --accent: #7cc4ad;
   --cloud-rim: #4a4d54;
