@@ -1,21 +1,32 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { bayer, hexToRgb, prefersReducedMotion } from "./bayer";
+import { bayer, hexToRgb, isLightTheme, onThemeChange, prefersReducedMotion } from "./bayer";
 
 const PIXEL = 3;
 
 // A slow, glowing gradient mesh rendered through an ordered dither: the pixel backdrop for a feature card.
-export function DitherMesh({ colors, className = "" }: { colors: [string, string, string]; className?: string }) {
+export function DitherMesh({
+  colors,
+  lightColors,
+  className = ""
+}: {
+  colors: [string, string, string];
+  lightColors: [string, string, string];
+  className?: string;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const key = colors.join(",");
+  const lightKey = lightColors.join(",");
 
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
     const context = element.getContext("2d");
     if (!context) return;
-    const palette = key.split(",").map(hexToRgb);
+    const pick = () => (isLightTheme() ? lightKey : key).split(",").map(hexToRgb);
+    let palette = pick();
+    let drawnAt = 4000;
     let cols = 0;
     let rows = 0;
     let image: ImageData;
@@ -30,6 +41,7 @@ export function DitherMesh({ colors, className = "" }: { colors: [string, string
     };
 
     const draw = (time: number) => {
+      drawnAt = time;
       const t = time / 1000;
       const blobs = [
         { x: 0.7 + Math.sin(t * 0.31) * 0.2, y: 0.4 + Math.cos(t * 0.23) * 0.3, r: 0.55 },
@@ -60,7 +72,11 @@ export function DitherMesh({ colors, className = "" }: { colors: [string, string
 
     size();
     draw(4000);
-    if (prefersReducedMotion()) return;
+    const stopTheme = onThemeChange(() => {
+      palette = pick();
+      draw(drawnAt);
+    });
+    if (prefersReducedMotion()) return stopTheme;
 
     let frame = 0;
     let last = 0;
@@ -80,10 +96,11 @@ export function DitherMesh({ colors, className = "" }: { colors: [string, string
     frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
+      stopTheme();
       observer.disconnect();
       resize.disconnect();
     };
-  }, [key]);
+  }, [key, lightKey]);
 
   return <canvas aria-hidden="true" className={`pixelated ${className}`} ref={canvas} />;
 }

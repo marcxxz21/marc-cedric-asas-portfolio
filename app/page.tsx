@@ -46,14 +46,23 @@ function Stat({ value, label, href }: { value: React.ReactNode; label: string; h
 function FeatureCard({ item }: { item: Featured }) {
   // On phones these sit in clear space beside the text instead of behind it.
   const phoneClass = { candles: "motif-face", shark: "motif-face", covey: "motif-slim" }[item.motif as string] ?? "";
-  const style = { "--f-bg": item.palette[0], "--f-ink": item.ink, "--f-soft": item.soft } as React.CSSProperties;
+  const { light } = item;
+  const style = {
+    "--dark-bg": item.palette[0],
+    "--dark-ink": item.ink,
+    "--dark-soft": item.soft,
+    "--light-bg": light.palette[0],
+    "--light-ink": light.ink,
+    "--light-soft": light.soft
+  } as React.CSSProperties;
   const body = (
     <>
-      <DitherMesh className="mesh-fade absolute inset-0 h-full w-full opacity-80" colors={item.palette} />
+      <DitherMesh className="mesh-fade absolute inset-0 h-full w-full opacity-80" colors={item.palette} lightColors={light.palette} />
       {/* Wider screens: beside the text on the right. Phones: behind the text, faded toward it. */}
       <PixelMotif
         className={`motif-backdrop ${phoneClass} absolute inset-y-3 right-4 h-[calc(100%-1.5rem)] w-[62%] sm:right-10 sm:w-[34%]`}
         ink={item.ink}
+        lightInk={light.ink}
         motif={item.motif}
       />
       <div className={`relative max-w-[56%] max-sm:max-w-none ${item.motif === "candles" ? "max-sm:pr-28" : phoneClass ? "max-sm:pr-24" : item.href ? "max-sm:pr-7" : ""}`}>
@@ -71,7 +80,7 @@ function FeatureCard({ item }: { item: Featured }) {
       ) : null}
     </>
   );
-  const className = "feature lift relative block min-h-[128px] overflow-hidden rounded-2xl border border-white/10 p-5";
+  const className = "feature lift relative block min-h-[128px] overflow-hidden rounded-2xl border p-5";
   return item.href ? (
     <a className={className} href={item.href} rel="noreferrer" style={style} target="_blank">
       {body}

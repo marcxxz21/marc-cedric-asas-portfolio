@@ -20,6 +20,10 @@ export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+export function isLightTheme() {
+  return document.documentElement.dataset.theme !== "dark";
+}
+
 // Calls back whenever the light/dark theme flips.
 export function onThemeChange(callback: () => void) {
   const observer = new MutationObserver(callback);

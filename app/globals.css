@@ -434,8 +434,18 @@ html[data-theme="dark"] .bezel-inner {
 
 /* Feature banner cards. */
 .feature {
+  --f-bg: var(--light-bg);
+  --f-ink: var(--light-ink);
+  --f-soft: var(--light-soft);
+  border-color: color-mix(in srgb, var(--light-ink) 12%, transparent);
   background: var(--f-bg);
   color: var(--f-ink);
+}
+html[data-theme="dark"] .feature {
+  --f-bg: var(--dark-bg);
+  --f-ink: var(--dark-ink);
+  --f-soft: var(--dark-soft);
+  border-color: rgb(255 255 255 / 0.1);
 }
 .feature .feature-arrow {
   transition: translate 300ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -530,6 +540,10 @@ html.theme-revealing::view-transition-new(root) {
     opacity: 0.45;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%);
     mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+  }
+  /* Dark marks on a pale card compete with the words more, so they sit further back. */
+  html:not([data-theme="dark"]) .motif-backdrop:not(.motif-face, .motif-slim) {
+    opacity: 0.26;
   }
   /* The shark and the StockSage logo have clear space beside the text, so they show almost at full strength. */
   .motif-face {

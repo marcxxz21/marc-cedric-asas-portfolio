@@ -199,7 +199,10 @@ export const achievements: { title: string; context: string; year?: string; kind
   { title: "Bot Finalist", context: "Grokbot Manila Meetup", year: "2026", kind: "finalist", logo: "/images/logos/grokbot.png" }
 ];
 
-// Highlight cards under the stats. Each has its own pixel motif and palette.
+type CardColors = { palette: [string, string, string]; ink: string; soft: string };
+
+// Highlight cards under the stats. Each has its own pixel motif, plus colors for the dark theme and,
+// under `light`, for the light one.
 export type Featured = {
   eyebrow: string;
   title: string;
@@ -207,10 +210,7 @@ export type Featured = {
   meta: string;
   href?: string;
   motif: "chat" | "candles" | "seismo" | "shark" | "covey";
-  palette: [string, string, string];
-  ink: string;
-  soft: string;
-};
+} & CardColors & { light: CardColors };
 
 export const featured: Featured[] = [
   {
@@ -221,7 +221,8 @@ export const featured: Featured[] = [
     motif: "chat",
     palette: ["#173029", "#21453a", "#2f6352"],
     ink: "#eef4f0",
-    soft: "#b6cdc3"
+    soft: "#b6cdc3",
+    light: { palette: ["#e6f1eb", "#d3e7dc", "#b5d6c5"], ink: "#12352a", soft: "#3c6152" }
   },
   {
     eyebrow: "Live app",
@@ -232,7 +233,8 @@ export const featured: Featured[] = [
     motif: "candles",
     palette: ["#121316", "#1d1f23", "#30343a"],
     ink: "#f0f1f2",
-    soft: "#b0b4ba"
+    soft: "#b0b4ba",
+    light: { palette: ["#f1f1ef", "#e4e5e5", "#d0d3d6"], ink: "#1b1d21", soft: "#50555d" }
   },
   {
     eyebrow: "Databricks pipeline",
@@ -243,7 +245,8 @@ export const featured: Featured[] = [
     motif: "seismo",
     palette: ["#2b1410", "#401c15", "#5a271b"],
     ink: "#f8ebe6",
-    soft: "#d6b0a4"
+    soft: "#d6b0a4",
+    light: { palette: ["#fbece5", "#f6d9cc", "#efbfa9"], ink: "#4a1d11", soft: "#7d4a39" }
   },
   {
     eyebrow: "macOS app",
@@ -254,7 +257,8 @@ export const featured: Featured[] = [
     motif: "shark",
     palette: ["#0e2559", "#163a86", "#2252b5"],
     ink: "#eaf1ff",
-    soft: "#b9cbf2"
+    soft: "#b9cbf2",
+    light: { palette: ["#e5edfd", "#cfddfb", "#abc4f6"], ink: "#10275e", soft: "#3c5388" }
   },
   {
     eyebrow: "macOS app",
@@ -265,7 +269,8 @@ export const featured: Featured[] = [
     motif: "covey",
     palette: ["#03060f", "#07132e", "#0c2756"],
     ink: "#e4f2ff",
-    soft: "#9fb6d6"
+    soft: "#9fb6d6",
+    light: { palette: ["#e7f4fb", "#cfe9f7", "#a9d6f0"], ink: "#0b2340", soft: "#3a5875" }
   }
 ];
 

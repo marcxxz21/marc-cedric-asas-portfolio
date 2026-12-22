@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { bayer, prefersReducedMotion } from "./bayer";
+import { bayer, isLightTheme, onThemeChange, prefersReducedMotion } from "./bayer";
 
 const PIXEL = 3; // one motif pixel on screen, in CSS px
 const FPS = 20; // stepped motion, like a little LCD
@@ -21,6 +21,7 @@ type Scene = {
   rows: number;
   t: number;
   ink: string;
+  light: boolean;
 };
 
 const UP = "#6fd39a";
@@ -43,6 +44,43 @@ const a = (opacity: number) =>
   Math.round(clamp(opacity) * 255)
     .toString(16)
     .padStart(2, "0");
+
+// The scenes are drawn for dark cards. On light ones, colors that would wash out are swapped for
+// deeper ones; anything not listed stays as it is.
+type Swap = Record<string, string>;
+const LIGHT: Record<Motif, Swap> = {
+  chat: { "#6fd39a": "#2a8f5b" },
+  candles: {
+    "#93cdf4": "#5fb0e6",
+    "#6cb6e8": "#3a90cc",
+    "#4b93c6": "#2874aa",
+    "#f7c08a": "#f0a659",
+    "#eda35f": "#df883a",
+    "#c77f42": "#b86a2b",
+  },
+  seismo: { "#ffd9a8": "#e59a3c", "#ffb38a": "#e06f37", "#ff8a5c": "#c9411d" },
+  shark: { "#6fd39a": "#2a8f5b", "#f08a7e": "#e0675a", "#081024": "#ffffff" },
+  covey: {},
+};
+const LIGHT_BIRD: Swap = {
+  "#e4f7ff": "#74c2f7",
+  "#b5e8fc": "#459fec",
+  "#5bb0f7": "#2a7fda",
+  "#3799f9": "#1a62ba",
+  "#ffd9a8": "#f0a254",
+  "#ffb38a": "#d97c35",
+};
+// Colors may carry a two-digit opacity after the hex, which is kept.
+const relight =
+  (paint: Paint, swap: Swap): Paint =>
+  (x, y, w, h, color) =>
+    paint(
+      x,
+      y,
+      w,
+      h,
+      (swap[color.slice(0, 7)] ?? color.slice(0, 7)) + color.slice(7),
+    );
 
 // Friday: a question arrives, a scan beam searches three sources, context flows into the answer,
 // the answer types out, citation chips pop in, and a check lands. Loops every 9 seconds.
@@ -567,7 +605,7 @@ function drawShark({ paint, cols, rows, t, ink }: Scene) {
     paint(4, y - 1, 4, 1, `#5b93f7${a(o)}`);
     paint(0, y, boxW, 4, `#3f78ea${a(o)}`);
     paint(0, y + 4, boxW, boxH - 4, `#081024${a(0.85 * o)}`);
-    paint(2, y + 1, Math.round(boxW * 0.45), 1, `${ink}${a(0.85 * o)}`);
+    paint(2, y + 1, Math.round(boxW * 0.45), 1, `#eaf1ff${a(0.85 * o)}`);
     const widths = [boxW - 5, boxW - 9, boxW - 6, Math.round(boxW * 0.4)];
     const typed = clamp((s - 5) / 1.6) * widths.length;
     widths.forEach((width, i) => {
@@ -712,7 +750,10 @@ function drawNotes(
   });
 }
 
-function drawCovey({ paint, cols, rows, t, ink }: Scene) {
+const SCREEN = "#e4f2ff"; // text inside the player, which is dark on every card
+
+function drawCovey({ paint, cols, rows, t, ink, light }: Scene) {
+  const birdPaint = light ? relight(paint, LIGHT_BIRD) : paint;
   const s = t % 11;
   // Eases from one value to another, starting at `from` seconds.
   const ease = (from: number, seconds = 0.4) => {
@@ -742,18 +783,18 @@ function drawCovey({ paint, cols, rows, t, ink }: Scene) {
       paint(x + 2, 1, 3, 3, "#d9653b");
       paint(x + 3, 1, 1, 1, "#ffd9a8");
       drawEqualizer(paint, t, x + w - 7, 3, 3);
-      if (open > 0.85) paint(x + 7, 2, w - 17, 1, ink);
+      if (open > 0.85) paint(x + 7, 2, w - 17, 1, SCREEN);
       if (open > 0.85 && tallest > 8) {
         const track = w - 4;
         const done = 0.18 + (s - 3.5) * 0.008 + ease(5.1, 1.1) * 0.5;
-        paint(x + 2, tallest - 4, track, 1, `${ink}50`);
+        paint(x + 2, tallest - 4, track, 1, `${SCREEN}50`);
         paint(x + 2, tallest - 4, Math.round(track * done), 1, "#ffffff");
         paint(x + 1 + Math.round(track * done), tallest - 5, 2, 3, "#ffffff");
       }
     }
     const bird = Math.round((cols - BIRD_W) / 2);
     drawNotes(paint, bird, rows - 2, t, dance, ink);
-    drawBird(paint, bird, rows - 2, t, dance, blink);
+    drawBird(birdPaint, bird, rows - 2, t, dance, blink);
     return;
   }
 
@@ -812,13 +853,13 @@ function drawCovey({ paint, cols, rows, t, ink }: Scene) {
     paint(x, y, 6, 6, "#d9653b");
     paint(x + 3, y + 1, 2, 2, "#ffd9a8");
     paint(x, y + 4, 6, 2, "#8e3524");
-    paint(x + 8, y + 1, Math.min(11, half * 2 - 19), 1, ink);
-    paint(x + 8, y + 3, 6, 1, `${ink}80`);
+    paint(x + 8, y + 1, Math.min(11, half * 2 - 19), 1, SCREEN);
+    paint(x + 8, y + 3, 6, 1, `${SCREEN}80`);
     drawEqualizer(paint, t, right - 7, y + 4, 4);
     const track = half * 2 - 4;
     const dragged = ease(5.1, 1.1);
     const done = 0.18 + (s - 3.5) * 0.008 + dragged * 0.5;
-    paint(x, y + 8, track, 1, `${ink}40`);
+    paint(x, y + 8, track, 1, `${SCREEN}40`);
     paint(x, y + 8, Math.round(track * done), 1, "#ffffff");
     const controls = y + 11;
     if (controls + 2 < sy - 1 + tall) {
@@ -826,8 +867,8 @@ function drawCovey({ paint, cols, rows, t, ink }: Scene) {
       paint(mid + 1, controls, 1, 3, "#ffffff");
       [1, -1].forEach((way) => {
         const cx = mid + way * 7;
-        paint(cx, controls, 1, 3, `${ink}cc`);
-        paint(cx + way, controls + 1, 1, 1, `${ink}cc`);
+        paint(cx, controls, 1, 3, `${SCREEN}cc`);
+        paint(cx + way, controls + 1, 1, 1, `${SCREEN}cc`);
       });
     }
   } else if (alert > 0.7) {
@@ -863,7 +904,7 @@ function drawCovey({ paint, cols, rows, t, ink }: Scene) {
   const feet = baseY + 2;
   const birdX = cols - BIRD_W;
   drawNotes(paint, birdX, feet, t, dance, ink);
-  drawBird(paint, birdX, feet, t, dance, blink);
+  drawBird(birdPaint, birdX, feet, t, dance, blink);
 }
 
 const DRAW = {
@@ -877,10 +918,12 @@ const DRAW = {
 export function PixelMotif({
   motif,
   ink,
+  lightInk,
   className = "",
 }: {
   motif: Motif;
   ink: string;
+  lightInk: string;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -900,7 +943,15 @@ export function PixelMotif({
     };
     const draw = () => {
       context.clearRect(0, 0, cols, rows);
-      DRAW[motif]({ paint, cols, rows, t, ink });
+      const light = isLightTheme();
+      DRAW[motif]({
+        paint: light ? relight(paint, LIGHT[motif]) : paint,
+        cols,
+        rows,
+        t,
+        ink: light ? lightInk : ink,
+        light,
+      });
     };
     const size = () => {
       const rect = element.getBoundingClientRect();
@@ -913,7 +964,12 @@ export function PixelMotif({
     size();
     const resize = new ResizeObserver(size);
     resize.observe(element);
-    if (prefersReducedMotion()) return () => resize.disconnect();
+    const stopTheme = onThemeChange(draw);
+    if (prefersReducedMotion())
+      return () => {
+        resize.disconnect();
+        stopTheme();
+      };
 
     const card = element.closest(".feature") ?? element.parentElement;
     const enter = () => {
@@ -951,10 +1007,11 @@ export function PixelMotif({
       cancelAnimationFrame(frame);
       observer.disconnect();
       resize.disconnect();
+      stopTheme();
       card?.removeEventListener("pointerenter", enter);
       card?.removeEventListener("pointerleave", leave);
     };
-  }, [motif, ink]);
+  }, [motif, ink, lightInk]);
 
   return (
     <canvas
