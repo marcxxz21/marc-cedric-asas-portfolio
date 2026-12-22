@@ -53,8 +53,9 @@ export type Project = {
   title: string;
   summary: string;
   kind: string;
-  href: string;
-  source: string;
+  // Left out when a project has nothing public to link to yet.
+  href?: string;
+  source?: string;
   live: boolean;
   thumb?: string;
   icon?: "database" | "dna" | "atom" | "eye" | "cards";
@@ -98,6 +99,13 @@ export const projects: Project[] = [
     source: "https://github.com/marcxxz21/alon",
     live: true,
     thumb: "/images/projects/alon.jpg"
+  },
+  {
+    title: "Mako",
+    summary: "Mac menu bar assistant that opens files and rewrites text, using Apple's on-device AI",
+    kind: "macOS",
+    live: false,
+    thumb: "/images/projects/mako.jpg"
   },
   {
     title: "PH Earthquake Pipeline",

@@ -39,31 +39,40 @@ export function ProjectList({ items, initial }: { items: Project[]; initial: num
   return (
     <div>
       <ul className="divide-y divide-line border-t border-line">
-        {shown.map((project) => (
-          <li key={project.title}>
-            <a
-              className="group -mx-2 flex items-center gap-4 rounded-xl px-2 py-3.5 transition hover:bg-line/35"
-              href={project.href}
-              rel="noreferrer"
-              target="_blank"
-            >
+        {shown.map((project) => {
+          const row = "group -mx-2 flex items-center gap-4 rounded-xl px-2 py-3.5";
+          const body = (
+            <>
               <Thumb project={project} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-[15px] font-medium tracking-tight">
                   <span className="truncate">{project.title}</span>
-                  <ArrowUpRight
-                    className="shrink-0 -translate-x-1 text-faint opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-                    size={13}
-                  />
+                  {project.href ? (
+                    <ArrowUpRight
+                      className="shrink-0 -translate-x-1 text-faint opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                      size={13}
+                    />
+                  ) : null}
                 </p>
                 <p className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted">{project.summary}</p>
               </div>
               <span className="hidden shrink-0 text-xs text-faint sm:block">
                 {project.live ? `${project.kind} · Live` : project.kind}
               </span>
-            </a>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={project.title}>
+              {project.href ? (
+                <a className={`${row} transition hover:bg-line/35`} href={project.href} rel="noreferrer" target="_blank">
+                  {body}
+                </a>
+              ) : (
+                <div className={row}>{body}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {hidden > 0 ? (
         <div className="mt-4 flex justify-center">
