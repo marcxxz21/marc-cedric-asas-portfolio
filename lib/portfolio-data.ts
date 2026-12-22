@@ -90,6 +90,15 @@ export const projects: Project[] = [
     thumb: "/images/projects/mako.jpg"
   },
   {
+    title: "Covey",
+    summary: "Free Mac app that shows your music, timers and battery alerts in the notch",
+    kind: "macOS",
+    href: "https://github.com/marcxxz21/covey",
+    source: "https://github.com/marcxxz21/covey",
+    live: false,
+    thumb: "/images/projects/covey.jpg"
+  },
+  {
     title: "Brewline Sales Analytics",
     summary: "Airflow pipeline that cleans coffee shop sales data and feeds a dashboard",
     kind: "Retail",
@@ -195,7 +204,7 @@ export type Featured = {
   detail: string;
   meta: string;
   href?: string;
-  motif: "chat" | "candles" | "seismo" | "shark";
+  motif: "chat" | "candles" | "seismo" | "shark" | "covey";
   palette: [string, string, string];
   ink: string;
   soft: string;
@@ -243,6 +252,17 @@ export const featured: Featured[] = [
     palette: ["#0e2559", "#163a86", "#2252b5"],
     ink: "#eaf1ff",
     soft: "#b9cbf2"
+  },
+  {
+    eyebrow: "macOS app",
+    title: "Covey",
+    detail: "Puts your music, timers and battery alerts in the MacBook notch.",
+    meta: "Swift · SwiftUI",
+    href: "https://github.com/marcxxz21/covey",
+    motif: "covey",
+    palette: ["#03060f", "#07132e", "#0c2756"],
+    ink: "#e4f2ff",
+    soft: "#9fb6d6"
   }
 ];
 

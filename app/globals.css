@@ -527,4 +527,11 @@ html.theme-revealing::view-transition-new(root) {
     -webkit-mask-image: linear-gradient(to right, transparent 42%, #000 58%);
     mask-image: linear-gradient(to right, transparent 42%, #000 58%);
   }
+  /* The bird gets a narrow canvas of its own beside the text, so nothing needs fading. */
+  .motif-backdrop.motif-slim {
+    width: 99px;
+    opacity: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }

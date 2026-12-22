@@ -43,17 +43,19 @@ function Stat({ value, label, href }: { value: React.ReactNode; label: string; h
 }
 
 function FeatureCard({ item }: { item: Featured }) {
+  // On phones these two sit in clear space beside the text instead of behind it.
+  const phoneClass = { shark: "motif-face", covey: "motif-slim" }[item.motif as string] ?? "";
   const style = { "--f-bg": item.palette[0], "--f-ink": item.ink, "--f-soft": item.soft } as React.CSSProperties;
   const body = (
     <>
       <DitherMesh className="mesh-fade absolute inset-0 h-full w-full opacity-80" colors={item.palette} />
       {/* Wider screens: beside the text on the right. Phones: behind the text, faded toward it. */}
       <PixelMotif
-        className={`motif-backdrop ${item.motif === "shark" ? "motif-face" : ""} absolute inset-y-3 right-4 h-[calc(100%-1.5rem)] w-[62%] sm:right-10 sm:w-[34%]`}
+        className={`motif-backdrop ${phoneClass} absolute inset-y-3 right-4 h-[calc(100%-1.5rem)] w-[62%] sm:right-10 sm:w-[34%]`}
         ink={item.ink}
         motif={item.motif}
       />
-      <div className={`relative max-w-[56%] max-sm:max-w-none ${item.motif === "shark" ? "max-sm:pr-24" : item.href ? "max-sm:pr-7" : ""}`}>
+      <div className={`relative max-w-[56%] max-sm:max-w-none ${phoneClass ? "max-sm:pr-24" : item.href ? "max-sm:pr-7" : ""}`}>
         <p className="text-xs text-[var(--f-soft)]">{item.eyebrow}</p>
         <h3 className="mt-1.5 text-[17px] font-medium tracking-tight">{item.title}</h3>
         <p className="mt-1 text-[13px] leading-5 text-[var(--f-soft)]">{item.detail}</p>

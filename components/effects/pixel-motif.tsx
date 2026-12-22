@@ -7,7 +7,7 @@ const PIXEL = 3; // one motif pixel on screen, in CSS px
 const FPS = 20; // stepped motion, like a little LCD
 const HOVER_SPEED = 2.2; // the scene runs faster while the card is hovered
 
-type Motif = "chat" | "candles" | "seismo" | "shark";
+type Motif = "chat" | "candles" | "seismo" | "shark" | "covey";
 type Paint = (
   x: number,
   y: number,
@@ -585,11 +585,283 @@ function drawShark({ paint, cols, rows, t, ink }: Scene) {
   flying.forEach(([x, y, width]) => paint(x, y, width, 2, DOWN));
 }
 
+// Covey: a tiny MacBook plays a song in its notch. The pointer opens the player and drags the bar,
+// a battery alert drops by, and the bird, which is made of sound bars, dances along. Loops every 11 seconds.
+const BIRD_W = 24;
+// Head first, facing the laptop. Each bar runs from `low` to `high`, counted up from the feet.
+const BARS = [
+  { low: 4, high: 23 },
+  { low: 0, high: 18 },
+  { low: 0, high: 15 },
+  { low: 2, high: 13 },
+  { low: 6, high: 12 },
+];
+const NOTE = ["010", "011", "010", "110", "110"];
+const POINTER = ["1000", "1100", "1110", "1111", "1100", "0010"];
+const BOLT = ["011", "110", "111", "010", "100"];
+
+function sprite(
+  paint: Paint,
+  rows: string[],
+  x: number,
+  y: number,
+  color: string,
+) {
+  rows.forEach((row, dy) =>
+    [...row].forEach((on, dx) => {
+      if (on === "1") paint(x + dx, y + dy, 1, 1, color);
+    }),
+  );
+}
+
+function drawBird(
+  paint: Paint,
+  ox: number,
+  feet: number,
+  t: number,
+  dance: number, // 0 resting, 1 dancing
+  blink: boolean,
+) {
+  const beat = Math.floor(t * 8); // the bars step together, like the app's own
+  const bob = dance > 0.5 && beat % 4 < 2 ? 1 : 0;
+  BARS.forEach((bar, i) => {
+    const sway = Math.round(Math.sin(beat * 0.9 + i * 1.7) * 1.6 * dance);
+    const high = bar.high + (i === 0 ? bob : sway);
+    const low = Math.max(0, bar.low - (i === 0 ? -bob : sway));
+    const x = ox + 4 + i * 4;
+    for (let y = low; y <= high; y++) {
+      for (let dx = 0; dx < 3; dx++) {
+        if (dx !== 1 && (y === low || y === high)) continue; // rounded ends
+        // Ice blue at the head, deeper blue toward the tail and feet.
+        const shade =
+          i * 0.15 + (1 - y / 23) * 0.42 + (bayer(x + dx, y) - 0.5) * 0.16;
+        paint(
+          x + dx,
+          feet - y,
+          1,
+          1,
+          shade < 0.2
+            ? "#e4f7ff"
+            : shade < 0.48
+              ? "#b5e8fc"
+              : shade < 0.76
+                ? "#5bb0f7"
+                : "#3799f9",
+        );
+      }
+    }
+  });
+  const top = feet - BARS[0].high - bob;
+  // Eye, on the beak side of the head.
+  if (blink) paint(ox + 4, top + 4, 2, 1, "#1a6ed0");
+  else paint(ox + 4, top + 3, 2, 2, "#06153f");
+  // Beak: a rounded wedge pointing at the music.
+  paint(ox + 2, top + 3, 1, 4, "#ffd9a8");
+  paint(ox + 1, top + 4, 1, 3, "#ffd9a8");
+  paint(ox, top + 5, 1, 1, "#ffb38a");
+  paint(ox + 1, top + 6, 2, 1, "#ffb38a");
+  // Topknot: a teardrop on a stem, tipping forward on the beat.
+  const tip = bob ? 0 : 1;
+  paint(ox + 5, top - 2, 1, 1, "#e4f7ff");
+  paint(ox + 3 + tip, top - 4, 2, 2, "#e4f7ff");
+  paint(ox + 2 + tip, top - 6, 2, 3, "#e4f7ff");
+  paint(ox + 1 + tip, top - 5, 1, 2, "#b5e8fc");
+}
+
+function drawEqualizer(
+  paint: Paint,
+  t: number,
+  x: number,
+  bottom: number,
+  height: number,
+) {
+  const beat = Math.floor(t * 8);
+  for (let i = 0; i < 3; i++) {
+    const h =
+      1 + Math.round(((Math.sin(beat * 0.9 + i * 2) + 1) / 2) * (height - 1));
+    paint(x + i * 2, bottom - h + 1, 1, h, "#b5e8fc");
+  }
+}
+
+// Notes drifting up off the bird's back while it dances.
+function drawNotes(
+  paint: Paint,
+  birdX: number,
+  feet: number,
+  t: number,
+  dance: number,
+  ink: string,
+) {
+  if (dance <= 0) return;
+  [0, 1, 2].forEach((i) => {
+    const life = ((t + i * 0.9) % 2.7) / 2.7;
+    const x = birdX + 10 + i * 4 + Math.round(Math.sin(life * 7 + i) * 1.2);
+    const y = Math.round(feet - 18 - life * 17);
+    const fade = Math.min(1, life * 5) * (1 - life) * dance;
+    sprite(paint, NOTE, x, y, `${ink}${a(fade)}`);
+  });
+}
+
+function drawCovey({ paint, cols, rows, t, ink }: Scene) {
+  const s = t % 11;
+  // Eases from one value to another, starting at `from` seconds.
+  const ease = (from: number, seconds = 0.4) => {
+    const k = clamp((s - from) / seconds);
+    return 1 - (1 - k) ** 3;
+  };
+  const dance = ease(1, 0.3) - ease(10.2, 0.3);
+  const blink = (s > 0.5 && s < 0.65) || (s > 6.4 && s < 6.55) || s > 10.7;
+  const open = ease(3.5) - ease(7.1);
+  const compact = ease(1.2) - ease(10);
+  const alert = ease(8) - ease(9.7);
+
+  // Phones have no room for the laptop. There the app's floating pill, which it shows on screens
+  // without a notch, plays the same story above the bird.
+  if (cols < 45) {
+    const tallest = clamp(rows - 34, 5, 12);
+    const w = Math.round(12 + compact * 6 + open * (cols - 18));
+    const h = Math.round(5 + open * (tallest - 5));
+    const x = Math.round((cols - w) / 2);
+    const fill = "#123a80";
+    paint(x + 1, 0, w - 2, h, fill);
+    paint(x, 1, w, h - 2, fill);
+    if (alert > 0.7) {
+      sprite(paint, BOLT, x + 3, 0, UP);
+      paint(x + w - 8, 2, 5, 2, UP);
+    } else if (compact > 0.8) {
+      paint(x + 2, 1, 3, 3, "#d9653b");
+      paint(x + 3, 1, 1, 1, "#ffd9a8");
+      drawEqualizer(paint, t, x + w - 7, 3, 3);
+      if (open > 0.85) paint(x + 7, 2, w - 17, 1, ink);
+      if (open > 0.85 && tallest > 8) {
+        const track = w - 4;
+        const done = 0.18 + (s - 3.5) * 0.008 + ease(5.1, 1.1) * 0.5;
+        paint(x + 2, tallest - 4, track, 1, `${ink}50`);
+        paint(x + 2, tallest - 4, Math.round(track * done), 1, "#ffffff");
+        paint(x + 1 + Math.round(track * done), tallest - 5, 2, 3, "#ffffff");
+      }
+    }
+    const bird = Math.round((cols - BIRD_W) / 2);
+    drawNotes(paint, bird, rows - 2, t, dance, ink);
+    drawBird(paint, bird, rows - 2, t, dance, blink);
+    return;
+  }
+
+  // The laptop: lid, a screen of ribbed blue light, and the base.
+  const lidW = Math.min(cols - BIRD_W - 4, 46);
+  const lidH = rows - 7;
+  const lidX = cols - BIRD_W - 3 - lidW;
+  const lidY = 2;
+  paint(lidX + 1, lidY, lidW - 2, lidH, "#39445c");
+  paint(lidX, lidY + 1, lidW, lidH - 1, "#39445c");
+  const sx = lidX + 1;
+  const sy = lidY + 1;
+  const sw = lidW - 2;
+  const sh = lidH - 2;
+  for (let y = 0; y < sh; y++) {
+    for (let x = 0; x < sw; x++) {
+      const rib = (x % 4) / 4;
+      const glow =
+        1 - Math.hypot((x - sw * 0.6) / (sw * 0.62), (y - sh * 0.75) / sh);
+      const light = glow - rib * 0.42 + (bayer(x, y) - 0.5) * 0.22;
+      paint(
+        sx + x,
+        sy + y,
+        1,
+        1,
+        light > 0.62
+          ? "#90d3fc"
+          : light > 0.4
+            ? "#3799f9"
+            : light > 0.18
+              ? "#1a6ed0"
+              : light > 0
+                ? "#0e3b83"
+                : "#06153f",
+      );
+    }
+  }
+  const baseY = lidY + lidH;
+  paint(lidX - 2, baseY, lidW + 4, 2, "#8b98b3");
+  paint(lidX - 1, baseY + 2, lidW + 2, 1, "#4a5670");
+  paint(lidX + Math.round(lidW / 2) - 3, baseY, 6, 1, "#5d6a86");
+
+  // The notch: small, wider with music, open under the pointer, then a battery alert.
+  const half = Math.round(4 + compact * 5 + alert * 3 + open * (sw / 2 - 12));
+  const tall = Math.round(3 + compact * 2 + open * (Math.min(sh - 3, 18) - 5));
+  const mid = sx + Math.round(sw / 2);
+  const left = mid - half;
+  const right = mid + half; // one past the last column
+  paint(left, sy - 1, half * 2, tall, "#000000");
+  paint(left + 1, sy - 1 + tall, half * 2 - 2, 1, "#000000");
+
+  if (open > 0.85) {
+    // Cover, title and artist, progress bar, buttons.
+    const x = left + 2;
+    const y = sy + 2;
+    paint(x, y, 6, 6, "#d9653b");
+    paint(x + 3, y + 1, 2, 2, "#ffd9a8");
+    paint(x, y + 4, 6, 2, "#8e3524");
+    paint(x + 8, y + 1, Math.min(11, half * 2 - 19), 1, ink);
+    paint(x + 8, y + 3, 6, 1, `${ink}80`);
+    drawEqualizer(paint, t, right - 7, y + 4, 4);
+    const track = half * 2 - 4;
+    const dragged = ease(5.1, 1.1);
+    const done = 0.18 + (s - 3.5) * 0.008 + dragged * 0.5;
+    paint(x, y + 8, track, 1, `${ink}40`);
+    paint(x, y + 8, Math.round(track * done), 1, "#ffffff");
+    const controls = y + 11;
+    if (controls + 2 < sy - 1 + tall) {
+      paint(mid - 1, controls, 1, 3, "#ffffff"); // pause
+      paint(mid + 1, controls, 1, 3, "#ffffff");
+      [1, -1].forEach((way) => {
+        const cx = mid + way * 7;
+        paint(cx, controls, 1, 3, `${ink}cc`);
+        paint(cx + way, controls + 1, 1, 1, `${ink}cc`);
+      });
+    }
+  } else if (alert > 0.7) {
+    sprite(paint, BOLT, left + 2, sy - 1, UP);
+    paint(right - 7, sy + 1, 5, 2, UP);
+    paint(right - 2, sy + 1, 1, 1, UP);
+  } else if (compact > 0.8 && open < 0.1) {
+    paint(left + 2, sy, 3, 3, "#d9653b");
+    paint(left + 3, sy, 1, 1, "#ffd9a8");
+    drawEqualizer(paint, t, right - 7, sy + 2, 3);
+  }
+
+  // The pointer comes up to the notch, drags the bar, and leaves.
+  if (s > 2.6 && s < 7.8) {
+    const enter = ease(2.6, 0.8);
+    const toBar = ease(4.5, 0.5);
+    const drag = ease(5.1, 1.1);
+    const leave = ease(6.9, 0.8);
+    const grip = left + 2 + (half * 2 - 4) * (0.2 + drag * 0.5);
+    const rest: [number, number] = [sx + sw - 5, sy + sh - 5];
+    let px = rest[0] + (mid + 3 - rest[0]) * enter;
+    let py = rest[1] + (sy + 1 - rest[1]) * enter;
+    px += (grip - px) * toBar;
+    py += (sy + 10 - py) * toBar;
+    px += (rest[0] - px) * leave;
+    py += (rest[1] - py) * leave;
+    const at: [number, number] = [Math.round(px), Math.round(py)];
+    sprite(paint, POINTER, at[0] + 1, at[1] + 1, "#010412");
+    sprite(paint, POINTER, at[0], at[1], "#ffffff");
+  }
+
+  // The bird, and the notes it hums.
+  const feet = baseY + 2;
+  const birdX = cols - BIRD_W;
+  drawNotes(paint, birdX, feet, t, dance, ink);
+  drawBird(paint, birdX, feet, t, dance, blink);
+}
+
 const DRAW = {
   chat: drawChat,
   candles: drawCandles,
   seismo: drawSeismo,
   shark: drawShark,
+  covey: drawCovey,
 };
 
 export function PixelMotif({
@@ -609,7 +881,7 @@ export function PixelMotif({
     if (!element || !context) return;
     let cols = 0;
     let rows = 0;
-    let t = motif === "chat" ? 6.8 : motif === "shark" ? 7.2 : 12; // start mid-story so a still frame reads well
+    let t = { chat: 6.8, candles: 12, seismo: 12, shark: 7.2, covey: 4.6 }[motif]; // start mid-story so a still frame reads well
     let speed = 1;
     let targetSpeed = 1;
     const paint: Paint = (x, y, w, h, color) => {
