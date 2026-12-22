@@ -58,7 +58,7 @@ export type Project = {
   live: boolean;
   thumb?: string;
   icon?: "database" | "dna" | "atom" | "eye" | "cards";
-  scene?: "phantom" | "retina" | "genes" | "cards";
+  scene?: "phantom" | "retina" | "genes" | "cards" | "quakes";
 };
 
 // Data, web and pipeline work. Live apps carry a screenshot thumbnail.
@@ -106,7 +106,8 @@ export const projects: Project[] = [
     href: "https://github.com/marcxxz21/ph_earthquake_pipeline",
     source: "https://github.com/marcxxz21/ph_earthquake_pipeline",
     live: false,
-    icon: "database"
+    icon: "database",
+    scene: "quakes"
   }
 ];
 

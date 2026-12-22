@@ -3,14 +3,14 @@
 import { useEffect, useRef } from "react";
 import { bayer, prefersReducedMotion } from "./bayer";
 
-// Tiny animated pixel scenes for the Research rows. The canvas is 32x22 cells, each drawn
+// Tiny animated pixel scenes for project and research rows. The canvas is 32x22 cells, each drawn
 // at 2 CSS px, so it fills the same 64x44 tile the project screenshots use.
 const COLS = 32;
 const ROWS = 22;
 const FPS = 12;
 const HOVER_SPEED = 2.5;
 
-export type ThumbScene = "phantom" | "retina" | "genes" | "cards";
+export type ThumbScene = "phantom" | "retina" | "genes" | "cards" | "quakes";
 type Paint = (
   x: number,
   y: number,
@@ -239,11 +239,104 @@ function drawCards(paint: Paint, t: number) {
   }
 }
 
+// Earthquake pipeline: quakes ripple across a map of the Philippines, then the day's
+// readings fly into the Bronze layer and get cleaned through Silver to Gold.
+const PH_MAP = [
+  "....##........",
+  "...####.......",
+  "...####.......",
+  "...###........",
+  "...###........",
+  "....###.......",
+  "....####.#....",
+  ".....#.####...",
+  ".....##..##...",
+  ".......#...##.",
+  "........#..###",
+  "...#..##.#..##",
+  "..#...##.##.#.",
+  ".#....#..#....",
+  "#........#.##.",
+  "......##.####.",
+  "......#######.",
+  ".......######.",
+  ".........##...",
+  ".........#....",
+];
+const QUAKES = [
+  { x: 6, y: 4, at: 0.2, reach: 5 },
+  { x: 14, y: 11, at: 1.1, reach: 4 },
+  { x: 11, y: 17, at: 2, reach: 6 },
+];
+const LAYERS = [
+  { y: 3, at: 3.6, lit: "#e08a4f", dim: "#6b4029" },
+  { y: 9, at: 4.3, lit: "#d5dbe3", dim: "#525b68" },
+  { y: 15, at: 5, lit: "#ffd057", dim: "#6e5a24" },
+];
+function drawQuakes(paint: Paint, t: number) {
+  const cycle = t % 7;
+  paint(0, 0, COLS, ROWS, "#0f1c2b");
+  PH_MAP.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++)
+      if (row[x] === "#")
+        paint(x + 1, y + 1, 1, 1, bayer(x, y) < 0.4 ? "#7fb08a" : "#5f9270");
+  });
+  QUAKES.forEach(({ x, y, at, reach }) => {
+    const age = cycle - at;
+    if (age < 0) return;
+    // Ripple: a dithered ring that thins out as it grows.
+    const radius = age * 5;
+    if (radius < reach) {
+      for (
+        let j = Math.max(0, y - reach);
+        j <= Math.min(ROWS - 1, y + reach);
+        j++
+      ) {
+        for (
+          let i = Math.max(0, x - reach);
+          i <= Math.min(17, x + reach);
+          i++
+        ) {
+          if (
+            Math.abs(Math.hypot(i - x, j - y) - radius) < 0.6 &&
+            bayer(i, j) < 1.1 - radius / reach
+          )
+            paint(i, j, 1, 1, "#ff9a5c");
+        }
+      }
+    }
+    paint(x, y, 1, 1, age < 0.3 ? "#ffffff" : "#ff5a3c");
+    // The reading leaves its epicentre for the Bronze layer.
+    const sent = (cycle - 2.8) / 0.8;
+    if (sent > 0 && sent < 1)
+      paint(
+        Math.round(x + (20 - x) * sent),
+        Math.round(y + (5 - y) * sent),
+        1,
+        1,
+        "#ffd9a0",
+      );
+  });
+  LAYERS.forEach(({ y, at, lit, dim }, i) => {
+    const on = cycle > at && cycle < 6.7;
+    paint(20, y, 10, 4, on ? lit : dim);
+    paint(20, y + 3, 10, 1, "#00000055");
+    if (on && cycle < at + 0.2) paint(20, y, 10, 3, "#ffffff88");
+    // Rows of data: gappy in Bronze, complete by Gold.
+    for (let x = 21; x < 29; x++)
+      if (i === 2 || bayer(x, i) < 0.45 + i * 0.3)
+        paint(x, y + 1, 1, 1, on ? "#00000066" : "#00000033");
+    if (i < 2 && cycle > at + 0.35 && cycle < at + 0.7)
+      paint(24, y + 4, 2, 2, lit);
+  });
+}
+
 const DRAW = {
   phantom: drawPhantom,
   retina: drawRetina,
   genes: drawGenes,
   cards: drawCards,
+  quakes: drawQuakes,
 };
 
 export function PixelThumb({
