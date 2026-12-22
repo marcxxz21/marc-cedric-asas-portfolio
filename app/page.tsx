@@ -44,8 +44,8 @@ function Stat({ value, label, href }: { value: React.ReactNode; label: string; h
 }
 
 function FeatureCard({ item }: { item: Featured }) {
-  // On phones these two sit in clear space beside the text instead of behind it.
-  const phoneClass = { shark: "motif-face", covey: "motif-slim" }[item.motif as string] ?? "";
+  // On phones these sit in clear space beside the text instead of behind it.
+  const phoneClass = { candles: "motif-face", shark: "motif-face", covey: "motif-slim" }[item.motif as string] ?? "";
   const style = { "--f-bg": item.palette[0], "--f-ink": item.ink, "--f-soft": item.soft } as React.CSSProperties;
   const body = (
     <>
@@ -56,16 +56,16 @@ function FeatureCard({ item }: { item: Featured }) {
         ink={item.ink}
         motif={item.motif}
       />
-      <div className={`relative max-w-[56%] max-sm:max-w-none ${phoneClass ? "max-sm:pr-24" : item.href ? "max-sm:pr-7" : ""}`}>
+      <div className={`relative max-w-[56%] max-sm:max-w-none ${item.motif === "candles" ? "max-sm:pr-28" : phoneClass ? "max-sm:pr-24" : item.href ? "max-sm:pr-7" : ""}`}>
         <p className="text-xs text-[var(--f-soft)]">{item.eyebrow}</p>
         <h3 className="mt-1.5 text-[17px] font-medium tracking-tight">{item.title}</h3>
         <p className="mt-1 text-[13px] leading-5 text-[var(--f-soft)]">{item.detail}</p>
         <p className="tabular mt-2 text-xs text-[var(--f-ink)]/80">{item.meta}</p>
       </div>
       {item.href ? (
-        // On phones the shark's face fills the right side, so its arrow moves up to the corner.
+        // On phones a face fills the right side, so its arrow moves up to the corner.
         <ArrowRight
-          className={`feature-arrow absolute right-5 top-1/2 -translate-y-1/2 ${item.motif === "shark" ? "max-sm:top-5" : ""}`}
+          className={`feature-arrow absolute right-5 top-1/2 -translate-y-1/2 ${phoneClass === "motif-face" ? "max-sm:top-5" : ""}`}
           size={16}
         />
       ) : null}

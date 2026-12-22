@@ -175,130 +175,140 @@ function drawChat({ paint, cols, rows, t, ink }: Scene) {
   }
 }
 
-// StockSage: a live candle chart with a still-forming last candle, a moving average,
-// a price tag on a dashed level line, and a dithered forecast cone fanning out ahead.
-function makeSeries(count: number) {
-  const random = mulberry32(5);
-  const closes: number[] = [];
-  let price = 0.5;
-  for (let i = 0; i < count; i++) {
-    price = clamp(
-      price + (random() - 0.48) * 0.1 + Math.sin(i / 9) * 0.012,
-      0.18,
-      0.82,
-    );
-    closes.push(price);
-  }
-  return closes;
-}
-const SERIES = makeSeries(240);
-const WICK = Array.from({ length: 240 }, mulberry32(9));
+// StockSage: candles climb to a target line and fall to a stop line, over and over. The logo's two
+// faces watch: the blue bull lights up and rises with the price, the orange bear takes over as it drops.
+const BULL = ["#93cdf4", "#6cb6e8", "#4b93c6"]; // light, main, shade
+const BEAR = ["#f7c08a", "#eda35f", "#c77f42"];
+// The logo on a pixel grid: b bull, o bear, # eyes, - nose.
+const MASK = [
+  "...b.........................",
+  "..bb.........................",
+  ".bbb.........................",
+  ".bbbb........................",
+  "bbbbb..................ooo...",
+  "bbbbbbb...............ooooo..",
+  "bbbbbbbbbbbbb..ooooooooooooo.",
+  "bbbbbbbbbbbbbb.ooooooooooooo.",
+  "bbbbbbbbbbbbbb.oooooooooooooo",
+  ".bbbbbbbbbbbbb.ooooooooooooo.",
+  "..bbbbbbbbbbbb.ooooooooooooo.",
+  "...bbbbbbbbbbb.oooooooooooo..",
+  ".bbbbbbbbbbbbb.ooooooooooooo.",
+  "bbbbbbbbbbbbbb.ooooooooooooo.",
+  ".bbbbbb##bbbbb.ooooo##oooooo.",
+  "..bbbbbb###bbb.ooo###ooooooo.",
+  ".....bbbbbbbbb.ooooooooooooo.",
+  ".....bbbbbbbbb.ooooooooooooo.",
+  "......bbbbbbbb.oooooooooooo..",
+  "......bbbbbbbb.oooooooooooo..",
+  ".......bbbbbbb.ooooooooooo...",
+  ".......bbbbbbb.---oooooo.....",
+  ".......bbbbbbb.---ooooo......",
+  "........bb--bb.--ooooo.......",
+  "........bbbbbb..oooooo.......",
+  "........bbbbbb.oooooo........",
+  ".........bbbbb.ooooo.........",
+  "...........bbb.oooo..........",
+];
+const MASK_W = MASK[0].length;
+const SWING = 16; // candles in one rise and fall
+const JITTER = Array.from({ length: SWING }, mulberry32(9));
 
 function drawCandles({ paint, cols, rows, t, ink }: Scene) {
   const step = 4; // pixels per candle
-  const perSecond = 1.1; // new candles per second
-  const chartW = Math.round(cols * 0.68);
-  const coneW = cols - chartW - 9;
+  const perSecond = 1.5; // new candles per second
+  const maskX = cols - MASK_W - 1;
+  const chartW = maskX - 3;
   const visible = Math.floor(chartW / step);
   const head = Math.floor(t * perSecond);
   const forming = t * perSecond - head; // 0..1 through the newest candle
-  const top = 3;
-  const height = rows - 7;
-  const at = (i: number) =>
-    SERIES[((i % SERIES.length) + SERIES.length) % SERIES.length];
-  // Fit the price axis to a window a little wider than the screen, so it doesn't jump as candles arrive.
-  let lowest = 1;
-  let highest = 0;
-  for (let i = head - visible - 4; i <= head + 6; i++) {
-    lowest = Math.min(lowest, at(i) - 0.05);
-    highest = Math.max(highest, at(i) + 0.05);
-  }
-  const range = Math.max(0.14, highest - lowest);
-  const y = (value: number) =>
-    top + Math.round((1 - (value - lowest) / range) * height);
+  const jitter = (i: number) => JITTER[((i % SWING) + SWING) % SWING];
+  const closeAt = (i: number) =>
+    0.5 +
+    0.35 * Math.sin((i / SWING) * Math.PI * 2) +
+    (jitter(i) - 0.5) * 0.16;
+  const y = (value: number) => 4 + Math.round((1 - value) * (rows - 9));
 
-  // Faint grid.
-  for (let g = top; g <= top + height; g += 6) {
-    for (let x = 0; x < chartW + coneW; x += 3) paint(x, g, 1, 1, `${ink}14`);
-  }
+  // Mood runs from -1 (at the stop) to 1 (at the target).
+  const mood = clamp(
+    Math.sin(((t * perSecond) / SWING) * Math.PI * 2) * 1.25,
+    -1,
+    1,
+  );
 
-  let lastClose = 0.5;
-  let lastUp = true;
+  // Target and stop lines. Each turns solid while the price is touching it.
+  const lines: [number, string, boolean][] = [
+    [0.86, BULL[1], mood > 0.95],
+    [0.14, BEAR[1], mood < -0.95],
+  ];
+  lines.forEach(([value, color, touched]) => {
+    for (let x = 0; x < chartW; x++) {
+      if (touched || x % 4 < 2)
+        paint(x, y(value), 1, 1, touched ? color : `${color}88`);
+    }
+  });
+
   let previousAverage: number | null = null;
   for (let k = 0; k < visible; k++) {
     const index = head - (visible - 1 - k);
-    const open = at(index - 1);
-    let close = at(index);
+    const open = closeAt(index - 1);
     const newest = k === visible - 1;
-    if (newest) {
-      // The live candle wiggles toward its close as it forms.
-      close =
-        open +
-        (close - open) * forming +
-        Math.sin(t * 9) * 0.015 * (1 - forming);
-    }
-    const wick = WICK[((index % 240) + 240) % 240] * 0.05;
-    const high = Math.max(open, close) + wick;
-    const low = Math.min(open, close) - wick * 0.8;
-    const up = close >= open;
-    const color = up ? UP : DOWN;
+    const close = newest
+      ? open +
+        (closeAt(index) - open) * forming +
+        Math.sin(t * 9) * 0.015 * (1 - forming)
+      : closeAt(index);
+    const high = Math.max(open, close) + jitter(index + 5) * 0.07;
+    const low = Math.min(open, close) - jitter(index + 9) * 0.07;
+    const color = close >= open ? BULL[1] : BEAR[1];
     const x = k * step;
-    paint(x + 1, y(high), 1, Math.max(1, y(low) - y(high)), `${color}88`);
-    const bodyTop = y(Math.max(open, close));
-    const body = Math.max(1, y(Math.min(open, close)) - bodyTop);
-    paint(
-      x,
-      bodyTop,
-      3,
-      body,
-      newest && Math.floor(t * 6) % 2 === 0 ? `${color}` : `${color}dd`,
-    );
+    paint(x + 1, y(high), 1, Math.max(1, y(low) - y(high)), `${color}99`);
+    const top = y(Math.max(open, close));
+    paint(x, top, 3, Math.max(1, y(Math.min(open, close)) - top), color);
 
-    // Five-candle moving average, as a stepped ink line.
+    // Four-candle average, as a stepped ink line.
     let sum = 0;
-    for (let m = 0; m < 5; m++) sum += at(index - m);
-    const average = y(sum / 5);
+    for (let m = 0; m < 4; m++) sum += closeAt(index - m);
+    const average = y(sum / 4);
     if (previousAverage !== null) {
-      const from = Math.min(previousAverage, average);
       paint(
         x - 2,
-        from,
+        Math.min(previousAverage, average),
         1,
         Math.abs(average - previousAverage) + 1,
-        `${ink}55`,
+        `${ink}40`,
       );
     }
-    paint(x - 1, average, step, 1, `${ink}66`);
+    paint(x - 1, average, step, 1, `${ink}58`);
     previousAverage = average;
-    lastClose = close;
-    lastUp = up;
   }
 
-  // Dashed level line and price tag at the live close.
-  const level = y(lastClose);
-  const dash = Math.floor(t * 6) % 4;
-  for (let x = dash; x < chartW + coneW; x += 4)
-    paint(x, level, 2, 1, `${ink}40`);
-  const tagColor = lastUp ? UP : DOWN;
-  paint(cols - 8, level - 2, 8, 5, tagColor);
-  paint(cols - 6, level, 4, 1, "#0b0f14aa");
-
-  // Forecast cone: a centre line and widening dithered band ahead of the chart.
-  const drift = (at(head + 6) - at(head)) * 0.6;
-  for (let dx = 0; dx < coneW; dx++) {
-    const progress = dx / coneW;
-    const centre = lastClose + drift * progress;
-    const spread = 0.02 + progress * 0.16;
-    const x = chartW + 1 + dx;
-    const yTop = y(centre + spread);
-    const yBottom = y(centre - spread);
-    for (let yy = yTop; yy <= yBottom; yy++) {
-      const edge = Math.abs(yy - y(centre)) / Math.max(1, (yBottom - yTop) / 2);
-      if (bayer(x + Math.floor(t * 3), yy) < (1 - edge) * 0.55)
-        paint(x, yy, 1, 1, `${ink}40`);
-    }
-    if (dx % 2 === 0) paint(x, y(centre), 1, 1, `${ink}dd`);
-  }
+  // The two faces. The one whose side is winning lifts a pixel and brightens; the other dims.
+  const blink = t % 4.3 > 4.15;
+  const maskY = Math.round((rows - MASK.length) / 2);
+  MASK.forEach((row, dy) => {
+    [...row].forEach((cell, dx) => {
+      if (cell === ".") return;
+      const bull = dx < 14;
+      const lead = bull ? mood : -mood;
+      const tones = bull ? BULL : BEAR;
+      const shade = dy / MASK.length + (bayer(dx, dy) - 0.5) * 0.3;
+      let color = tones[shade < 0.24 ? 0 : shade < 0.72 ? 1 : 2];
+      let opacity = 0.72 + lead * 0.28;
+      if (cell === "-") color = "#121316";
+      if (cell === "#") {
+        color = blink ? tones[2] : lead > 0.5 ? "#ffffff" : "#121316";
+        opacity = 1;
+      }
+      paint(
+        maskX + dx,
+        maskY + dy - Math.round(lead * 0.9),
+        1,
+        1,
+        `${color}${a(opacity)}`,
+      );
+    });
+  });
 }
 
 // PH Daily Earthquake: a seismograph drum. Paper scrolls under a pen that writes the trace;

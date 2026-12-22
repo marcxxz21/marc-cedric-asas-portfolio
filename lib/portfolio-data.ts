@@ -15,7 +15,7 @@ export const profile = {
 export const about = [
   "I build data pipelines and AI apps at Thinking Machines. I'm passionate about solving complex problems and turning them into practical solutions that scale.",
   "I graduated cum laude in Applied Physics from UP in 2026. There, I modelled radiation dose in mammography and trained neural networks to classify retina photos. Physics taught me to break hard problems down, test everything, and keep learning.",
-  "I want to be a well-rounded engineer who combines technical skill, analytical thinking and an understanding of the business. Right now I'm sharpening my skills in LLM evals and agents. Outside work, I learn by building: StockSage forecasts stock prices, and Alon tracks the Philippine market."
+  "I want to be a well-rounded engineer who combines technical skill, analytical thinking and an understanding of the business. Right now I'm sharpening my skills in LLM evals and agents. Outside work, I learn by building: StockSage helps me study a stock and plan a trade, and Alon tracks the Philippine market."
 ];
 
 export const certification = {
@@ -66,12 +66,12 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "StockSage",
-    summary: "Stock dashboard with price forecasts, trading signals and a trade planner",
+    summary: "Stock dashboard for checking price, trend and risk, then planning a trade",
     kind: "Finance",
     href: "https://stocksage-dashboard-one.vercel.app",
     source: "https://github.com/marcxxz21/stocksage-dashboard",
     live: true,
-    thumb: "/images/projects/stocksage.jpg"
+    thumb: "/images/projects/stocksage-logo.jpg"
   },
   {
     title: "Kalakbay",
@@ -226,13 +226,13 @@ export const featured: Featured[] = [
   {
     eyebrow: "Live app",
     title: "StockSage",
-    detail: "Stock dashboard with price forecasts and trading signals.",
-    meta: "Next.js · FastAPI · PyTorch",
+    detail: "Checks a stock's price, trend and risk, then helps plan the trade.",
+    meta: "Next.js · TypeScript",
     href: "https://stocksage-dashboard-one.vercel.app",
     motif: "candles",
-    palette: ["#101a2b", "#16253d", "#1f3554"],
-    ink: "#e8eef8",
-    soft: "#a6b4c9"
+    palette: ["#121316", "#1d1f23", "#30343a"],
+    ink: "#f0f1f2",
+    soft: "#b0b4ba"
   },
   {
     eyebrow: "Databricks pipeline",
