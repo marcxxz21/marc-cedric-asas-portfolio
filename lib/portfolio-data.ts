@@ -25,7 +25,7 @@ export const certification = {
 };
 
 export const techStack = [
-  { group: "Languages", items: ["Python", "SQL", "TypeScript", "MATLAB"] },
+  { group: "Languages", items: ["Python", "SQL", "TypeScript", "Swift", "MATLAB"] },
   { group: "Data engineering", items: ["Pandas", "Dagster", "Airflow", "PySpark", "Databricks", "Delta Lake"] },
   { group: "Databases and warehouses", items: ["BigQuery", "PostgreSQL", "ChromaDB", "Supabase"] },
   { group: "GenAI", items: ["Azure OpenAI", "RAG", "LLM evals"] },
@@ -44,7 +44,7 @@ export const techStack = [
       "Vercel"
     ]
   },
-  { group: "Apps and APIs", items: ["FastAPI", "Pydantic", "Streamlit", "Next.js", "React", "Tailwind CSS"] },
+  { group: "Apps and APIs", items: ["FastAPI", "Pydantic", "Streamlit", "Next.js", "React", "Tailwind CSS", "SwiftUI"] },
   { group: "ML and research", items: ["PyTorch", "scikit-learn", "Jupyter", "Monte Carlo", "Bayesian inference"] },
   { group: "Tooling", items: ["Git", "uv", "ruff", "pytest"] }
 ];
