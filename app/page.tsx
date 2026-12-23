@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Buildings, Certificate, GithubLogo, MapPin } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import { AboutText } from "@/components/about-text";
+import { AdStage } from "@/components/ad-stage";
 import { FeatureCarousel } from "@/components/feature-carousel";
 import { GalleryStrip } from "@/components/gallery-strip";
 import { GithubGrid } from "@/components/github-grid";
@@ -163,6 +164,10 @@ export default function Home() {
                 <FeatureCard item={item} key={item.title} />
               ))}
             </FeatureCarousel>
+          </section>
+
+          <section className="mt-16 scroll-mt-24" id="ads">
+            <AdStage />
           </section>
 
           <section className="mt-20 scroll-mt-24" id="experience">

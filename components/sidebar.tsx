@@ -2,6 +2,7 @@
 
 import {
   Briefcase,
+  FilmSlate,
   GithubLogo,
   GraduationCap,
   GridFour,
@@ -23,11 +24,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ContactPopover } from "@/components/contact-popover";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { achievements, featured, profile, projects, research, techStack } from "@/lib/portfolio-data";
+import { achievements, ads, featured, profile, projects, research, techStack } from "@/lib/portfolio-data";
 
 const sections = [
   { id: "about", label: "About", icon: User },
   { id: "featured", label: "Featured", icon: PushPin, count: featured.length },
+  { id: "ads", label: "Video ads", icon: FilmSlate, count: ads.length },
   { id: "experience", label: "Experience", icon: Briefcase },
   { id: "achievements", label: "Achievements", icon: Trophy, count: achievements.length },
   { id: "projects", label: "Projects", icon: SquaresFour, count: projects.length },
@@ -98,7 +100,7 @@ function NavContent({
   const onHome = pathname === "/";
   const active = useActiveSection(onHome);
   const itemClass = (isActive: boolean) =>
-    `group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition ${
+    `group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm transition [@media(max-height:820px)]:py-1.5 ${
       isActive ? "bg-line/60 text-ink" : "text-muted hover:bg-line/40 hover:text-ink"
     } ${collapsed ? "justify-center" : ""}`;
 

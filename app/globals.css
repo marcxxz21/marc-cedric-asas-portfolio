@@ -87,12 +87,15 @@ a {
 
 /* Main column clears the floating sidebar on desktop. */
 @media (min-width: 1024px) {
-  .main-shift {
-    padding-left: 264px;
-    transition: padding-left 300ms ease-out;
+  :root {
+    --shift: 264px;
   }
-  html[data-sidebar="collapsed"] .main-shift {
-    padding-left: 96px;
+  html[data-sidebar="collapsed"] {
+    --shift: 96px;
+  }
+  .main-shift {
+    padding-left: var(--shift);
+    transition: padding-left 300ms ease-out;
   }
 }
 
@@ -452,6 +455,115 @@ html[data-theme="dark"] .feature {
 }
 .feature:hover .feature-arrow {
   translate: 3px 0;
+}
+
+/* The video ads are the one block wider than the column, centred on it. */
+.ad-stage {
+  width: min(800px, 100vw - var(--shift, 0px) - 40px);
+  margin-left: 50%;
+  translate: -50% 0;
+}
+/* The player is one object, framed like the sidebar: screen on top, timeline below. */
+.ad-player {
+  padding: 5px;
+}
+.ad-screen {
+  isolation: isolate;
+  border-radius: 21px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+/* A hair larger than the screen, so no black line shows around bright scenes. */
+.ad-video {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  max-width: none;
+  object-fit: cover;
+}
+.ad-player:fullscreen .ad-video {
+  object-fit: contain;
+}
+.ad-player:fullscreen {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+}
+.ad-player:fullscreen .ad-screen {
+  background: #000;
+  flex: 1;
+  aspect-ratio: auto;
+}
+/* Light from the video. Room to spread on wide windows, up to the window edge on small ones. */
+.screen-glow {
+  position: absolute;
+  inset: 0 -20px -76px;
+  width: calc(100% + 40px);
+  height: calc(100% + 76px);
+  pointer-events: none;
+}
+@media (min-width: 1280px) {
+  .screen-glow {
+    inset-inline: -76px;
+    width: calc(100% + 152px);
+  }
+}
+/* Position in the ad: a thin line that thickens and shows its handle when you reach for it. */
+.ad-line {
+  position: relative;
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.22);
+  transition: height 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ad-line span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: #fff;
+  transition: width 260ms linear;
+}
+.ad-line span::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #fff;
+  translate: 0 -50%;
+  scale: 0;
+  transition: scale 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ad-line input {
+  position: absolute;
+  inset: 50% 0 auto;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  translate: 0 -50%;
+  cursor: pointer;
+  opacity: 0;
+}
+.ad-line:is(:hover, :has(:focus-visible)) {
+  height: 5px;
+}
+.ad-line:is(:hover, :has(:focus-visible)) span::after {
+  scale: 1;
+}
+.ad-line:has(:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+.ad-line[data-waiting] {
+  animation: ad-wait 900ms ease-in-out infinite alternate;
+}
+@keyframes ad-wait {
+  to {
+    opacity: 0.4;
+  }
 }
 
 /* Swipeable featured cards: no scrollbar, and the cards soften out at both edges. */

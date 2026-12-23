@@ -293,6 +293,32 @@ export const featured: Featured[] = [
   }
 ];
 
+// Video ads for my own apps, first one leads. `preview` is a short silent cut that plays by itself.
+export const ads = [
+  {
+    title: "medphi",
+    line: "They won't let you open one. Open ours.",
+    seconds: 48,
+    video: "/videos/medphi-ad.mp4",
+    preview: "/videos/medphi-preview.mp4",
+    poster: "/videos/medphi-poster.jpg",
+    logo: "/images/projects/medphi-icon.png",
+    href: "https://medphi.vercel.app",
+    cta: "Open medphi"
+  },
+  {
+    title: "Covey",
+    line: "Your notch, put to good use.",
+    seconds: 30,
+    video: "/videos/covey-ad.mp4",
+    preview: "/videos/covey-preview.mp4",
+    poster: "/videos/covey-poster.jpg",
+    logo: "/images/projects/covey-icon.png",
+    href: "https://github.com/marcxxz21/covey",
+    cta: "See Covey on GitHub"
+  }
+];
+
 export const memberships = [
   {
     label: "University of the Philippines",
