@@ -80,7 +80,7 @@ export const projects: Project[] = [
     href: "https://lakbayloop.vercel.app/",
     source: "https://github.com/marcxxz21/kalakbay",
     live: true,
-    thumb: "/images/projects/kalakbay.jpg"
+    thumb: "/images/projects/kalakbay-logo.png"
   },
   {
     title: "Mako",
