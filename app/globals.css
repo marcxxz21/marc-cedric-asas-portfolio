@@ -545,7 +545,7 @@ html.theme-revealing::view-transition-new(root) {
   html:not([data-theme="dark"]) .motif-backdrop:not(.motif-face, .motif-slim) {
     opacity: 0.26;
   }
-  /* The shark and the StockSage logo have clear space beside the text, so they show almost at full strength. */
+  /* The shark, the StockSage logo and the scanner have clear space beside the text, so they show almost at full strength. */
   .motif-face {
     opacity: 0.95;
     -webkit-mask-image: linear-gradient(to right, transparent 42%, #000 58%);

@@ -92,6 +92,14 @@ export const projects: Project[] = [
     thumb: "/images/projects/mako.jpg"
   },
   {
+    title: "medphi",
+    summary: "Interactive 3D guide to eight medical physics machines and what each part does",
+    kind: "Physics",
+    href: "https://medphi.vercel.app",
+    live: true,
+    thumb: "/images/projects/medphi.jpg"
+  },
+  {
     title: "Covey",
     summary: "Free Mac app that shows your music, timers and battery alerts in the notch",
     kind: "macOS",
@@ -209,7 +217,7 @@ export type Featured = {
   detail: string;
   meta: string;
   href?: string;
-  motif: "chat" | "candles" | "seismo" | "shark" | "covey";
+  motif: "chat" | "candles" | "seismo" | "shark" | "covey" | "scanner";
 } & CardColors & { light: CardColors };
 
 export const featured: Featured[] = [
@@ -271,6 +279,18 @@ export const featured: Featured[] = [
     ink: "#e4f2ff",
     soft: "#9fb6d6",
     light: { palette: ["#e7f4fb", "#cfe9f7", "#a9d6f0"], ink: "#0b2340", soft: "#3a5875" }
+  },
+  {
+    eyebrow: "Live app",
+    title: "medphi",
+    detail: "Opens up eight medical physics machines in 3D. Click any part to see what it does.",
+    meta: "Three.js · TypeScript · Blender",
+    href: "https://medphi.vercel.app",
+    motif: "scanner",
+    palette: ["#1d1a18", "#2a2522", "#42362e"],
+    ink: "#f6f1eb",
+    soft: "#c0b5aa",
+    light: { palette: ["#f7f2ea", "#eee5d9", "#e0d2c0"], ink: "#2a2320", soft: "#655849" }
   }
 ];
 

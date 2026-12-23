@@ -7,7 +7,7 @@ const PIXEL = 3; // one motif pixel on screen, in CSS px
 const FPS = 20; // stepped motion, like a little LCD
 const HOVER_SPEED = 2.2; // the scene runs faster while the card is hovered
 
-type Motif = "chat" | "candles" | "seismo" | "shark" | "covey";
+type Motif = "chat" | "candles" | "seismo" | "shark" | "covey" | "scanner";
 type Paint = (
   x: number,
   y: number,
@@ -61,6 +61,7 @@ const LIGHT: Record<Motif, Swap> = {
   seismo: { "#ffd9a8": "#e59a3c", "#ffb38a": "#e06f37", "#ff8a5c": "#c9411d" },
   shark: { "#6fd39a": "#2a8f5b", "#f08a7e": "#e0675a", "#081024": "#ffffff" },
   covey: {},
+  scanner: { "#f4f1ec": "#ffffff", "#dcd7d0": "#ebe6df", "#b9b2a9": "#c6bdb2" },
 };
 const LIGHT_BIRD: Swap = {
   "#e4f7ff": "#74c2f7",
@@ -907,12 +908,127 @@ function drawCovey({ paint, cols, rows, t, ink, light }: Scene) {
   drawBird(birdPaint, birdX, feet, t, dance, blink);
 }
 
+// medphi: an orange plate slides across an MRI scanner and takes its cover off, then the parts in the
+// list light up one by one with their layer in the machine. Loops every 11 seconds.
+const PLATE = "#e2602b";
+const SCANNER_R = 16; // outer radius of the cover
+// Layers from the outside in: [outer radius, color, lit color].
+const LAYERS: [number, string, string][] = [
+  [14.6, "#b5622f", "#ff9a5c"], // magnet coils
+  [12.4, "#5d92b8", "#a5dcff"], // liquid helium
+  [10.4, "#2f7a68", "#6fe0c0"], // gradient coils
+  [8.6, "#c9a878", "#ffe6b8"], // body coil
+];
+const BORE = 7;
+
+function drawScanner({ paint, cols, rows, t, ink }: Scene) {
+  const s = t % 11;
+  const cx = cols - SCANNER_R - 2;
+  const floor = rows - 4;
+  const cy = floor - SCANNER_R - 2;
+  const left = cx - SCANNER_R - 4;
+  const right = cx + SCANNER_R + 2;
+
+  // The floor, with a mark every metre.
+  paint(0, floor, cols, 1, `${ink}55`);
+  for (let x = 4; x < cols; x += 9) paint(x, floor + 1, 1, 2, `${ink}55`);
+
+  // Everything left of the plate is open. It slides across, waits, then slides back.
+  const glide = (from: number) => {
+    const p = clamp((s - from) / 1.5);
+    return p * p * (3 - 2 * p);
+  };
+  const open = glide(0.8) - glide(9);
+  const edge = Math.round(left + (right - left) * open);
+  const active = s > 2.6 && s < 9 ? Math.floor((s - 2.6) / 1.6) : -1;
+
+  for (let dy = -SCANNER_R; dy <= SCANNER_R + 1; dy++) {
+    for (let dx = -SCANNER_R; dx <= SCANNER_R; dx++) {
+      const r = Math.hypot(dx, dy);
+      const foot = dy > 6 && Math.abs(dx) <= 13;
+      if (r < BORE || (r > SCANNER_R + 0.3 && !foot)) continue;
+      const x = cx + dx;
+      const y = cy + dy;
+      let color: string;
+      if (x < edge && r <= LAYERS[0][0]) {
+        let i = LAYERS.length - 1;
+        while (r > LAYERS[i][0]) i--;
+        const [, base, lit] = LAYERS[i];
+        color = active === i ? lit : base;
+        // Gaps between the magnet's coil blocks.
+        const turn = ((Math.atan2(dy, dx) / Math.PI + 1) * 8) % 1;
+        if (i === 0 && turn < 0.22) color = "#4a2f22";
+        // Everything else steps back while one part is lit.
+        else if (active >= 0 && active < LAYERS.length && active !== i)
+          color += "a6";
+      } else {
+        const shade =
+          (dx + dy) / (SCANNER_R * 2.6) + 0.42 + (bayer(x, y) - 0.5) * 0.3;
+        color =
+          r < BORE + 1.2
+            ? PLATE
+            : shade < 0.36
+              ? "#f4f1ec"
+              : shade < 0.72
+                ? "#dcd7d0"
+                : "#b9b2a9";
+      }
+      paint(x, y, 1, 1, color);
+    }
+  }
+
+  // The bore, and the patient table standing in front of it.
+  for (let dy = -BORE; dy <= BORE; dy++)
+    for (let dx = -BORE; dx <= BORE; dx++)
+      if (Math.hypot(dx, dy) < BORE)
+        paint(cx + dx, cy + dy, 1, 1, dy < -2 ? "#2b2623" : "#171412");
+  paint(cx - 5, cy + 3, 11, 1, "#8fa3ad");
+  paint(cx - 5, cy + 4, 11, 2, "#f4f1ec");
+  paint(cx - 3, cy + 6, 7, floor - cy - 8, "#dcd7d0");
+  for (let y = cy + 8; y < floor - 2; y += 2) paint(cx - 3, y, 7, 1, "#b9b2a9");
+  paint(cx - 5, floor - 2, 11, 2, "#f4f1ec");
+
+  // The plate itself: a sheet of orange glass with a bright leading edge.
+  if (open > 0 && open < 1) {
+    const top = cy - SCANNER_R - 3;
+    paint(edge - 5, top, 5, floor - top, `${PLATE}66`);
+    paint(edge, top, 1, floor - top, PLATE);
+  }
+
+  // The parts list, one row per layer.
+  const width = Math.min(20, left - 3);
+  const lengths = [11, 8, 12, 7];
+  LAYERS.forEach(([, base, lit], i) => {
+    const shown = clamp((s - 1.7 - i * 0.18) / 0.3) * (1 - clamp((s - 9) / 0.5));
+    if (shown <= 0 || width < 10) return;
+    const y = cy - 15 + i * 8;
+    const on = active === i;
+    paint(0, y, width, 6, `${on ? PLATE : ink}${a((on ? 1 : 0.13) * shown)}`);
+    paint(2, y + 2, 2, 2, `${on ? lit : base}${a(shown)}`);
+    paint(
+      6,
+      y + 2,
+      Math.min(lengths[i], width - 8),
+      2,
+      `${on ? "#ffffff" : ink}${a((on ? 1 : 0.6) * shown)}`,
+    );
+    if (!on) return;
+    // A line from the lit row to its layer.
+    const target = Math.round(cx - LAYERS[i][0] + 1);
+    paint(width, y + 2, 3, 1, PLATE);
+    const top = Math.min(y + 2, cy);
+    paint(width + 2, top, 1, Math.abs(y + 2 - cy) + 1, PLATE);
+    paint(width + 2, cy, target - width - 2, 1, PLATE);
+  });
+}
+
 const DRAW = {
   chat: drawChat,
   candles: drawCandles,
   seismo: drawSeismo,
   shark: drawShark,
   covey: drawCovey,
+  scanner: drawScanner,
 };
 
 export function PixelMotif({
@@ -934,7 +1050,7 @@ export function PixelMotif({
     if (!element || !context) return;
     let cols = 0;
     let rows = 0;
-    let t = { chat: 6.8, candles: 12, seismo: 12, shark: 7.2, covey: 4.6 }[motif]; // start mid-story so a still frame reads well
+    let t = { chat: 6.8, candles: 12, seismo: 12, shark: 7.2, covey: 4.6, scanner: 4.4 }[motif]; // start mid-story so a still frame reads well
     let speed = 1;
     let targetSpeed = 1;
     const paint: Paint = (x, y, w, h, color) => {
