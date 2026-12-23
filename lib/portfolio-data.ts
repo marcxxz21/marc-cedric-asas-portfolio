@@ -46,7 +46,7 @@ export const techStack = [
   },
   { group: "Apps and APIs", items: ["FastAPI", "Pydantic", "Streamlit", "Next.js", "React", "Tailwind CSS", "SwiftUI"] },
   { group: "ML and research", items: ["PyTorch", "scikit-learn", "Jupyter", "Monte Carlo", "Bayesian inference"] },
-  { group: "Tooling", items: ["Git", "uv", "ruff", "pytest"] }
+  { group: "Tooling", items: ["Git", "uv", "ruff", "pytest", "Blender"] }
 ];
 
 export type Project = {
