@@ -57,12 +57,12 @@ export type Project = {
   href?: string;
   source?: string;
   live: boolean;
-  thumb?: string;
+  logo?: string;
   icon?: "database" | "dna" | "atom" | "eye" | "cards";
-  scene?: "phantom" | "retina" | "genes" | "cards" | "quakes";
+  scene?: "phantom" | "retina" | "genes" | "cards";
 };
 
-// Data, web and pipeline work. Live apps carry a screenshot thumbnail.
+// Data, web and pipeline work. Each one shows its own logo.
 export const projects: Project[] = [
   {
     title: "StockSage",
@@ -71,7 +71,7 @@ export const projects: Project[] = [
     href: "https://stocksage-dashboard-one.vercel.app",
     source: "https://github.com/marcxxz21/stocksage-dashboard",
     live: true,
-    thumb: "/images/projects/stocksage-logo.jpg"
+    logo: "/images/projects/stocksage-icon.png"
   },
   {
     title: "Kalakbay",
@@ -80,7 +80,7 @@ export const projects: Project[] = [
     href: "https://lakbayloop.vercel.app/",
     source: "https://github.com/marcxxz21/kalakbay",
     live: true,
-    thumb: "/images/projects/kalakbay-logo.png"
+    logo: "/images/projects/kalakbay-icon.png"
   },
   {
     title: "Mako",
@@ -89,7 +89,7 @@ export const projects: Project[] = [
     href: "https://github.com/marcxxz21/mako",
     source: "https://github.com/marcxxz21/mako",
     live: false,
-    thumb: "/images/projects/mako.jpg"
+    logo: "/images/projects/mako-icon.png"
   },
   {
     title: "medphi",
@@ -97,7 +97,7 @@ export const projects: Project[] = [
     kind: "Physics",
     href: "https://medphi.vercel.app",
     live: true,
-    thumb: "/images/projects/medphi.jpg"
+    logo: "/images/projects/medphi-icon.png"
   },
   {
     title: "Covey",
@@ -106,7 +106,7 @@ export const projects: Project[] = [
     href: "https://github.com/marcxxz21/covey",
     source: "https://github.com/marcxxz21/covey",
     live: false,
-    thumb: "/images/projects/covey.jpg"
+    logo: "/images/projects/covey-icon.png"
   },
   {
     title: "Brewline Sales Analytics",
@@ -115,7 +115,7 @@ export const projects: Project[] = [
     href: "https://coffeeshopetl.vercel.app/",
     source: "https://github.com/marcxxz21/brewline-sales-analytics",
     live: true,
-    thumb: "/images/projects/brewline.jpg"
+    logo: "/images/projects/brewline-icon.png"
   },
   {
     title: "Alon",
@@ -124,7 +124,7 @@ export const projects: Project[] = [
     href: "https://alon-web.vercel.app",
     source: "https://github.com/marcxxz21/alon",
     live: true,
-    thumb: "/images/projects/alon.jpg"
+    logo: "/images/projects/alon-icon.png"
   },
   {
     title: "PH Earthquake Pipeline",
@@ -133,8 +133,7 @@ export const projects: Project[] = [
     href: "https://github.com/marcxxz21/ph_earthquake_pipeline",
     source: "https://github.com/marcxxz21/ph_earthquake_pipeline",
     live: false,
-    icon: "database",
-    scene: "quakes"
+    logo: "/images/projects/ph-earthquake-icon.png"
   }
 ];
 

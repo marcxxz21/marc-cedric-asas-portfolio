@@ -177,7 +177,7 @@ export default function Home() {
 
           <section className="mt-20 scroll-mt-24" id="projects">
             <SectionHead meta={projects.length} title="Projects" />
-            <ProjectList initial={3} items={projects} />
+            <ProjectList initial={3} items={projects} square />
           </section>
 
           <section className="mt-16 scroll-mt-24" id="research">

@@ -8,30 +8,34 @@ import { PixelThumb } from "@/components/effects/pixel-thumb";
 
 const icons = { atom: Atom, cards: Club, database: Database, dna: Dna, eye: Eye };
 
-function Thumb({ project }: { project: Project }) {
-  if (project.thumb) {
+// Projects use square logo tiles; research keeps the wider pixel scenes.
+function Thumb({ project, square }: { project: Project; square: boolean }) {
+  const tile = `shrink-0 overflow-hidden border border-line transition duration-500 ease-out group-hover:scale-105 ${
+    square ? "h-12 w-12 rounded-xl" : "h-11 w-16 rounded-lg"
+  }`;
+  if (project.logo) {
     return (
-      <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-raised">
-        <Image alt="" className="object-cover object-left-top transition duration-500 ease-out group-hover:scale-110" fill sizes="64px" src={project.thumb} />
+      <div className={`relative bg-raised ${tile}`}>
+        <Image alt="" className="object-cover" fill sizes="96px" src={project.logo} />
       </div>
     );
   }
   if (project.scene) {
     return (
-      <div className="h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-line transition duration-500 ease-out group-hover:scale-105">
+      <div className={tile}>
         <PixelThumb scene={project.scene} />
       </div>
     );
   }
   const Icon = icons[project.icon ?? "database"];
   return (
-    <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-muted">
-      <Icon size={20} weight="light" />
+    <div className={`flex items-center justify-center bg-raised text-muted ${tile}`}>
+      <Icon size={square ? 24 : 20} weight="light" />
     </div>
   );
 }
 
-export function ProjectList({ items, initial }: { items: Project[]; initial: number }) {
+export function ProjectList({ items, initial, square = false }: { items: Project[]; initial: number; square?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? items : items.slice(0, initial);
   const hidden = items.length - initial;
@@ -43,7 +47,7 @@ export function ProjectList({ items, initial }: { items: Project[]; initial: num
           const row = "group -mx-2 flex items-center gap-4 rounded-xl px-2 py-3.5";
           const body = (
             <>
-              <Thumb project={project} />
+              <Thumb project={project} square={square} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-[15px] font-medium tracking-tight">
                   <span className="truncate">{project.title}</span>
