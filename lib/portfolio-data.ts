@@ -101,7 +101,7 @@ export const projects: Project[] = [
   },
   {
     title: "Covey",
-    summary: "Free Mac app that shows your music, timers and battery alerts in the notch",
+    summary: "Free Mac app that puts your music, timers and AirDrop in the notch",
     kind: "macOS",
     href: "https://github.com/marcxxz21/covey",
     source: "https://github.com/marcxxz21/covey",
@@ -270,7 +270,7 @@ export const featured: Featured[] = [
   {
     eyebrow: "macOS app",
     title: "Covey",
-    detail: "Puts your music, timers and battery alerts in the MacBook notch.",
+    detail: "Puts your music, timers and AirDrop in the MacBook notch.",
     meta: "Swift · SwiftUI",
     href: "https://github.com/marcxxz21/covey",
     motif: "covey",

@@ -635,7 +635,8 @@ function drawShark({ paint, cols, rows, t, ink }: Scene) {
 }
 
 // Covey: a tiny MacBook plays a song in its notch. The pointer opens the player and drags the bar,
-// a battery alert drops by, and the bird, which is made of sound bars, dances along. Loops every 11 seconds.
+// a timer runs in its own bubble, a file goes to AirDrop and a battery alert drops by. The bird, which is
+// made of sound bars, dances along. Loops every 15 seconds.
 const BIRD_W = 24;
 // Head first, facing the laptop. Each bar runs from `low` to `high`, counted up from the feet.
 const BARS = [
@@ -648,6 +649,12 @@ const BARS = [
 const NOTE = ["010", "011", "010", "110", "110"];
 const POINTER = ["1000", "1100", "1110", "1111", "1100", "0010"];
 const BOLT = ["011", "110", "111", "010", "100"];
+const STAR = ["00100", "11111", "01110", "01010"];
+const SMALL_STAR = ["010", "111", "010"];
+const LAPTOP = ["01110", "01010", "11111"]; // where the sound plays
+const TRAY = ["10001", "11011", "11111"];
+const AIRDROP = ["01110", "10001", "00100", "01110"];
+const TIMER = "#ff9f0a";
 
 function sprite(
   paint: Paint,
@@ -751,21 +758,32 @@ function drawNotes(
   });
 }
 
+// The timer's own bubble: a ring and the time left.
+function drawTimer(paint: Paint, x: number, y: number) {
+  paint(x + 1, y, 6, 5, "#000000");
+  paint(x, y + 1, 8, 3, "#000000");
+  paint(x + 1, y + 1, 3, 3, TIMER);
+  paint(x + 2, y + 2, 1, 1, "#000000");
+  paint(x + 5, y + 2, 2, 1, TIMER);
+}
+
 const SCREEN = "#e4f2ff"; // text inside the player, which is dark on every card
 
 function drawCovey({ paint, cols, rows, t, ink, light }: Scene) {
   const birdPaint = light ? relight(paint, LIGHT_BIRD) : paint;
-  const s = t % 11;
+  const s = t % 15;
   // Eases from one value to another, starting at `from` seconds.
   const ease = (from: number, seconds = 0.4) => {
     const k = clamp((s - from) / seconds);
     return 1 - (1 - k) ** 3;
   };
-  const dance = ease(1, 0.3) - ease(10.2, 0.3);
-  const blink = (s > 0.5 && s < 0.65) || (s > 6.4 && s < 6.55) || s > 10.7;
+  const dance = ease(1, 0.3) - ease(14.2, 0.3);
+  const blink = (s > 0.5 && s < 0.65) || (s > 6.4 && s < 6.55) || s > 14.7;
   const open = ease(3.5) - ease(7.1);
-  const compact = ease(1.2) - ease(10);
-  const alert = ease(8) - ease(9.7);
+  const compact = ease(1.2) - ease(14);
+  const timer = s > 7.7 && s < 13.9;
+  const drop = ease(9.3) - ease(11.2); // the two places for a file
+  const alert = ease(11.9) - ease(13.5);
 
   // Phones have no room for the laptop. There the app's floating pill, which it shows on screens
   // without a notch, plays the same story above the bird.
@@ -793,6 +811,7 @@ function drawCovey({ paint, cols, rows, t, ink, light }: Scene) {
         paint(x + 1 + Math.round(track * done), tallest - 5, 2, 3, "#ffffff");
       }
     }
+    if (timer && x + w + 9 <= cols) drawTimer(paint, x + w + 1, 0);
     const bird = Math.round((cols - BIRD_W) / 2);
     drawNotes(paint, bird, rows - 2, t, dance, ink);
     drawBird(birdPaint, bird, rows - 2, t, dance, blink);
@@ -838,9 +857,21 @@ function drawCovey({ paint, cols, rows, t, ink, light }: Scene) {
   paint(lidX - 1, baseY + 2, lidW + 2, 1, "#4a5670");
   paint(lidX + Math.round(lidW / 2) - 3, baseY, 6, 1, "#5d6a86");
 
-  // The notch: small, wider with music, open under the pointer, then a battery alert.
-  const half = Math.round(4 + compact * 5 + alert * 3 + open * (sw / 2 - 12));
-  const tall = Math.round(3 + compact * 2 + open * (Math.min(sh - 3, 18) - 5));
+  // The notch: small, wider with music, open under the pointer or a file, then a battery alert.
+  const narrow = sw < 40; // leaves room for the timer's bubble
+  const grow = narrow ? 3 : 5;
+  const half = Math.round(
+    4 +
+      compact * grow +
+      (narrow ? 0 : alert) +
+      (open + drop) * (sw / 2 - 7 - grow),
+  );
+  const tall = Math.round(
+    3 +
+      compact * 2 +
+      open * (Math.min(sh - 3, 18) - 5) +
+      drop * (Math.min(sh - 3, 14) - 5),
+  );
   const mid = sx + Math.round(sw / 2);
   const left = mid - half;
   const right = mid + half; // one past the last column
@@ -854,8 +885,11 @@ function drawCovey({ paint, cols, rows, t, ink, light }: Scene) {
     paint(x, y, 6, 6, "#d9653b");
     paint(x + 3, y + 1, 2, 2, "#ffd9a8");
     paint(x, y + 4, 6, 2, "#8e3524");
-    paint(x + 8, y + 1, Math.min(11, half * 2 - 19), 1, SCREEN);
-    paint(x + 8, y + 3, 6, 1, `${SCREEN}80`);
+    const star = right - (narrow ? 11 : 13);
+    const title = Math.min(11, star - x - 9);
+    paint(x + 8, y + 1, title, 1, SCREEN);
+    paint(x + 8, y + 3, Math.min(6, title - 1), 1, `${SCREEN}80`);
+    sprite(paint, narrow ? SMALL_STAR : STAR, star, y + 1, `${SCREEN}cc`);
     drawEqualizer(paint, t, right - 7, y + 4, 4);
     const track = half * 2 - 4;
     const dragged = ease(5.1, 1.1);
@@ -867,19 +901,69 @@ function drawCovey({ paint, cols, rows, t, ink, light }: Scene) {
       paint(mid - 1, controls, 1, 3, "#ffffff"); // pause
       paint(mid + 1, controls, 1, 3, "#ffffff");
       [1, -1].forEach((way) => {
-        const cx = mid + way * 7;
+        const cx = mid + way * (narrow ? 4 : 7);
         paint(cx, controls, 1, 3, `${SCREEN}cc`);
         paint(cx + way, controls + 1, 1, 1, `${SCREEN}cc`);
       });
+      sprite(paint, LAPTOP, right - 7, controls, `${SCREEN}cc`);
     }
+  } else if (drop > 0.85) {
+    // Hold on the left, AirDrop on the right, lit once the file is over it.
+    const w = half - 3;
+    const h = tall - 5;
+    const over = s > 10.1;
+    [left + 2, mid + 1].forEach((x, i) => {
+      const lit = i === 1 && over;
+      const line = lit ? SCREEN : `${SCREEN}70`;
+      if (lit) paint(x, sy + 2, w, h, "#2b3a55");
+      for (let d = 0; d < w; d++) {
+        if (d % 3 === 2) continue; // dashed
+        paint(x + d, sy + 2, 1, 1, line);
+        paint(x + d, sy + 1 + h, 1, 1, line);
+      }
+      for (let d = 0; d < h; d++) {
+        if (d % 3 === 2) continue;
+        paint(x, sy + 2 + d, 1, 1, line);
+        paint(x + w - 1, sy + 2 + d, 1, 1, line);
+      }
+      const icon = i ? AIRDROP : TRAY;
+      sprite(
+        paint,
+        icon,
+        x + Math.round((w - 5) / 2),
+        sy + 2 + Math.round((h - icon.length) / 2),
+        i ? "#90d3fc" : `${SCREEN}cc`,
+      );
+    });
   } else if (alert > 0.7) {
     sprite(paint, BOLT, left + 2, sy - 1, UP);
     paint(right - 7, sy + 1, 5, 2, UP);
     paint(right - 2, sy + 1, 1, 1, UP);
-  } else if (compact > 0.8 && open < 0.1) {
+  } else if (compact > 0.8 && open < 0.1 && drop < 0.1) {
     paint(left + 2, sy, 3, 3, "#d9653b");
     paint(left + 3, sy, 1, 1, "#ffd9a8");
     drawEqualizer(paint, t, right - 7, sy + 2, 3);
+  }
+
+  if (timer && open + drop < 0.1 && right + 9 <= sx + sw)
+    drawTimer(paint, right + 1, sy - 1);
+
+  // The pointer brings a file up to AirDrop and lets go.
+  if (s > 8.3 && s < 11.9) {
+    const go = ease(8.5, 1.7);
+    const leave = ease(11.1, 0.8);
+    const fromX = sx + sw - 9;
+    const fromY = sy + sh - 7;
+    const k = go - leave;
+    const x = Math.round(fromX + (mid + sw / 4 - 3 - fromX) * k);
+    const y = Math.round(fromY + (sy + 10 - fromY) * k);
+    if (s < 10.9) {
+      paint(x - 5, y - 3, 8, 6, "#ffffff");
+      paint(x - 4, y - 2, 6, 4, "#1a6ed0");
+      paint(x - 3, y, 4, 2, "#90d3fc");
+    }
+    sprite(paint, POINTER, x + 1, y + 1, "#010412");
+    sprite(paint, POINTER, x, y, "#ffffff");
   }
 
   // The pointer comes up to the notch, drags the bar, and leaves.
