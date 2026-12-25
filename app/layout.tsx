@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Figtree, Geist_Mono } from "next/font/google";
 import { ClickBurst } from "@/components/effects/click-burst";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <ClickBurst />
         <Sidebar />
         <div className="main-shift relative z-[1]">{children}</div>
+        <Analytics />
       </body>
     </html>
   );
