@@ -309,7 +309,7 @@ export const ads = [
   {
     title: "Covey",
     line: "Your notch, put to good use.",
-    seconds: 30,
+    seconds: 47,
     video: "/videos/covey-ad.mp4",
     preview: "/videos/covey-preview.mp4",
     poster: "/videos/covey-poster.jpg",
