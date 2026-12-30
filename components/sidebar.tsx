@@ -13,6 +13,7 @@ import {
   List,
   PushPin,
   SidebarSimple,
+  SoccerBall,
   SquaresFour,
   Stack,
   Trophy,
@@ -36,7 +37,8 @@ const sections = [
   { id: "research", label: "Research", icon: GraduationCap, count: research.length },
   { id: "stack", label: "Stack", icon: Stack, count: techStack.reduce((sum, group) => sum + group.items.length, 0) },
   { id: "gallery", label: "Gallery", icon: ImageSquare },
-  { id: "github", label: "Activity", icon: GridFour }
+  { id: "github", label: "Activity", icon: GridFour },
+  { id: "penalty", label: "Penalty game", icon: SoccerBall }
 ];
 
 const elsewhere = [

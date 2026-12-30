@@ -676,3 +676,19 @@ html.theme-revealing::view-transition-new(root) {
     mask-image: none;
   }
 }
+
+/* Penalty game: a small canvas scaled up in whole pixels. It only takes over touch while a run is on,
+   so the page still scrolls under a thumb the rest of the time. */
+.penalty-pitch {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.penalty-pitch:focus-visible {
+  outline-offset: 6px;
+}
+.penalty-live {
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+}

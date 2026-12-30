@@ -5,6 +5,7 @@ import { AdStage } from "@/components/ad-stage";
 import { FeatureCarousel } from "@/components/feature-carousel";
 import { GalleryStrip } from "@/components/gallery-strip";
 import { GithubGrid } from "@/components/github-grid";
+import { PenaltyGame } from "@/components/penalty-game";
 import { ProjectList } from "@/components/project-list";
 import { AchievementList, ExperienceList, SectionHead, SiteFooter } from "@/components/shared";
 import { CountUp } from "@/components/effects/count-up";
@@ -211,6 +212,10 @@ export default function Home() {
 
           <section className="mt-20 scroll-mt-24" id="github">
             <GithubGrid />
+          </section>
+
+          <section className="mt-16 scroll-mt-24" id="penalty">
+            <PenaltyGame />
           </section>
 
           <SiteFooter />
