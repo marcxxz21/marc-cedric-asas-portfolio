@@ -7,7 +7,7 @@ const PIXEL = 3; // one motif pixel on screen, in CSS px
 const FPS = 20; // stepped motion, like a little LCD
 const HOVER_SPEED = 2.2; // the scene runs faster while the card is hovered
 
-type Motif = "chat" | "candles" | "seismo" | "shark" | "covey" | "scanner";
+type Motif = "chat" | "candles" | "seismo" | "shark" | "covey" | "scanner" | "ming";
 type Paint = (
   x: number,
   y: number,
@@ -61,6 +61,7 @@ const LIGHT: Record<Motif, Swap> = {
   seismo: { "#ffd9a8": "#e59a3c", "#ffb38a": "#e06f37", "#ff8a5c": "#c9411d" },
   shark: { "#6fd39a": "#2a8f5b", "#f08a7e": "#e0675a", "#081024": "#ffffff" },
   covey: {},
+  ming: {}, // picks its own colors
   scanner: { "#f4f1ec": "#ffffff", "#dcd7d0": "#ebe6df", "#b9b2a9": "#c6bdb2" },
 };
 const LIGHT_BIRD: Swap = {
@@ -1154,7 +1155,236 @@ function drawScanner({ paint, cols, rows, t, ink }: Scene) {
   });
 }
 
+// Ming: friends pop up at the table, cards are dealt, everyone plays one and they win together. Then
+// it's Werewolf: night falls, the friends sleep, and the host turns out to be the wolf. By morning he
+// looks innocent again. Loops every 12.6 seconds.
+// Cats are drawn as their left half plus the middle column, then mirrored.
+const HOST = [
+  ".KK...........",
+  ".KKK..........",
+  ".KPKK.........",
+  ".KPPKK........",
+  ".KPPPKKKKKKKWW",
+  ".KKKKKKKKKKKWW",
+  ".KKKKKKKKKKKWW",
+  ".KKYYYYYYYKKWW",
+  ".KKYYYYYYYKKWW",
+  ".KKKYYYYYKKWWW",
+  ".KKKKYYYKKKWWW",
+  ".KKKKKKKKKWWPP",
+  ".KKKKKKKWWWWWP",
+  ".KKKKKKWWWWWWK",
+  ".KKKKKKWWWWWWK",
+  ".KKKKKKWWWKKKK",
+  "..KKKKKWWWWWWW",
+  "..KKKKKKWWWWWW",
+  "...KKKKKKKKKKK",
+  "..KKKKKKKKKKWW",
+  ".KKKKKKKKKKKWW",
+  "KKKKKKKKKKKKWW",
+  "KKKKKKKKKKKKWW",
+  "KKKKKKKKKKKKWW",
+];
+const HOST_W = 27;
+const FRIEND = [
+  "BB.....",
+  "BIB....",
+  "BIIBBBS",
+  "BBBBBBS",
+  "BEEEBMM",
+  "BEEEBMM",
+  "BBBMMMN",
+  "BBMMMMK",
+  "BBMMKKM",
+  ".BBMMMM",
+  "..BBBBB",
+  ".BBBBBB",
+  "BBBBBBB",
+  "BBBBBBB",
+];
+const GINGER: Swap = { B: "#e27b2c", I: "#f6c79c", S: "#fbe2c0", M: "#fbe2c0", E: "#bcd468", N: "#b8412c", K: "#1b1a1e" };
+const SIAMESE: Swap = { B: "#eadabb", I: "#7a594b", S: "#5b4036", M: "#4b342c", E: "#8cc9e8", N: "#1b1a1e", K: "#eadabb" };
+const NIGHT = "#15132b";
+
+function mix(from: string, to: string, k: number) {
+  const channel = (at: number) => {
+    const [start, end] = [from, to].map((hex) => parseInt(hex.slice(at, at + 2), 16));
+    return Math.round(start + (end - start) * k).toString(16).padStart(2, "0");
+  };
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+// Paints a mirrored cat, inside a white edge like a sticker.
+function drawCat(paint: Paint, half: string[], x: number, y: number, colors: Swap, edge: string) {
+  const full = half.map((row) => row + [...row.slice(0, -1)].reverse().join(""));
+  const runs = full.map((row) => [...row.matchAll(/[^.]+/g)].map((run) => [run.index, run[0].length]));
+  runs.forEach((row, dy) =>
+    row.forEach(([from, width]) => {
+      paint(x + from - 1, y + dy, width + 2, 1, edge);
+      paint(x + from, y + dy - 1, width, 1, edge);
+    }),
+  );
+  full.forEach((row, dy) => {
+    for (const run of row.matchAll(/([^.])\1*/g)) paint(x + run.index, y + dy, run[0].length, 1, colors[run[0][0]]);
+  });
+}
+
+function drawMing({ paint, cols, rows, t, ink, light }: Scene) {
+  const s = t % 12.6;
+  const ramp = (from: number, length: number) => {
+    const k = clamp((s - from) / length);
+    return k * k * (3 - 2 * k);
+  };
+  const leave = ramp(11.7, 0.6);
+  const night = ramp(7, 0.6) - ramp(10.2, 0.6);
+  const dim = (color: string, most = 0.62) => mix(color, NIGHT, night * most);
+  const white = dim("#fffdf8", 0.6);
+  const black = dim("#1b1a1e", 0.6);
+  const red = dim("#d63d27", 0.6);
+  const table = rows - 9;
+  const hostX = cols - HOST_W - 1;
+  const cheer = s > 5.7 && s < 6.9;
+  const hop = (offset: number) => (cheer ? Math.round(Math.abs(Math.sin((s - 5.7) * 5.2 + offset)) * 2) : 0);
+
+  // The moon comes up over the friends, with a few stars.
+  if (night > 0) {
+    const moonX = hostX - 9;
+    const moonY = Math.round(5 + (1 - night) * 16);
+    const glow = light ? "#e0a11f" : "#f3e3b3";
+    for (let dy = -4; dy <= 4; dy++) {
+      const half = Math.round(Math.sqrt(19 - dy * dy));
+      paint(moonX - half, moonY + dy, half * 2 + 1, 1, `${glow}${a(night)}`);
+    }
+    paint(moonX - 2, moonY - 2, 2, 2, `${light ? "#c4860f" : "#d8c48c"}${a(night)}`);
+    paint(moonX + 1, moonY + 1, 1, 1, `${light ? "#c4860f" : "#d8c48c"}${a(night)}`);
+    [[3, 4], [11, 9], [15, 2], [hostX + 13, 3]].forEach(([x, y], i) =>
+      paint(x, y, 1, 1, `${ink}${a(night * (0.45 + 0.4 * Math.sin(t * 3 + i * 2)))}`),
+    );
+  }
+
+  // Friends, popping up from behind the table. They sleep through the night.
+  const seats = [
+    { x: 2, colors: GINGER, joins: 0.4, plays: 3.2, slot: 6 },
+    { x: 18, colors: SIAMESE, joins: 0.9, plays: 3.9, slot: 13 },
+  ];
+  seats.forEach(({ x, colors, joins }, i) => {
+    const up = ramp(joins, 0.35) - leave;
+    if (up <= 0) return;
+    const peek = s > joins + 0.35 && s < joins + 0.5 ? 1 : 0; // overshoots a little
+    const y = table + 2 - Math.round(up * 15) - peek - hop(i * 1.2);
+    const shaded = Object.fromEntries(Object.entries(colors).map(([key, color]) => [key, dim(color)]));
+    drawCat(paint, FRIEND, x, y, shaded, white);
+    const asleep = night > 0.4 || (s + i * 0.6) % 3.4 < 0.14;
+    [1, 9].forEach((eye) => {
+      if (asleep || cheer) {
+        paint(x + eye, y + 4, 3, 2, shaded.B);
+        paint(x + eye, y + (cheer ? 4 : 5), 3, 1, black);
+        if (cheer) {
+          paint(x + eye, y + 5, 1, 1, black);
+          paint(x + eye + 2, y + 5, 1, 1, black);
+        }
+      } else {
+        paint(x + eye + (s > 4.5 && s < 5.6 ? 2 : 1), y + 4, 1, 2, black); // watching the host
+      }
+    });
+    if (night > 0.7) {
+      const drift = (t * 0.8 + i * 0.5) % 1;
+      const zx = x + 12 + Math.round(drift * 2);
+      const zy = y - Math.round(drift * 5);
+      sprite(paint, ["1111", "0010", "0100", "1111"], zx, zy - 2, `${ink}${a(0.9 * (1 - drift))}`);
+    }
+  });
+
+  // The host. He watches each card land, wins the round, and grins at night.
+  const hostY = table - HOST.length + 1 - hop(0.6);
+  const wolf = s > 7.8 && s < 10.1;
+  const eyes = wolf ? "#ff4a32" : dim("#f2c230", 0.4);
+  drawCat(paint, HOST, hostX, hostY, { K: black, W: white, P: dim("#e8958c"), Y: eyes }, white);
+  const look = wolf
+    ? Math.round(Math.sin((s - 7.8) * 2.8) * -2)
+    : s > 3.2 && s < 5.7 ? -2 : s > 10.8 && s < 11.6 ? 2 : 0;
+  const blink = (s > 2.9 && s < 3.03) || (s > 7.5 && s < 7.8) || (s > 10.1 && s < 10.3) || (s > 11.2 && s < 11.33);
+  [3, 17].forEach((eye) => {
+    if (blink || cheer) {
+      paint(hostX + eye, hostY + 7, 7, 4, black);
+      paint(hostX + eye + 1, hostY + (cheer ? 8 : 9), 5, 1, eyes);
+      if (cheer) [0, 6].forEach((end) => paint(hostX + eye + end, hostY + 9, 1, 1, eyes));
+    } else {
+      paint(hostX + eye + 2 + look, hostY + 7, 3, 3, black);
+    }
+  });
+  if (cheer || wolf) {
+    // A smile: the ends of the mouth turn up.
+    [9, 17].forEach((end) => paint(hostX + end, hostY + 14, 1, 1, black));
+  }
+  if (wolf) [10, 15].forEach((fang) => {
+    paint(hostX + fang, hostY + 16, 2, 1, "#ffffff");
+    paint(hostX + fang + (fang === 10 ? 0 : 1), hostY + 17, 1, 1, "#ffffff");
+    paint(hostX + fang + (fang === 10 ? 2 : -1), hostY + 16, 1, 1, black);
+  });
+
+  // The table.
+  paint(1, table, cols - 1, 1, black);
+  paint(0, table + 1, cols, rows - table - 1, light ? red : dim("#e9b52c"));
+  paint(0, table + 1, cols, 1, light ? dim("#ee6a55") : dim("#f8d467"));
+
+  // Card backs: red checks inside a white edge.
+  const back = (x: number, y: number, w: number, h: number) => {
+    paint(x - 1, y, 1, h, black);
+    paint(x, y, w, h, white);
+    paint(x + 1, y + 1, w - 2, h - 2, red);
+    for (let cy = 1; cy < h - 1; cy++) for (let cx = 1 + (cy % 2); cx < w - 1; cx += 2) paint(x + cx, y + cy, 1, 1, dim("#a82a19", 0.6));
+  };
+  // Played cards fly in an arc from their owner and land face up.
+  const played = (startX: number, startY: number, slot: number, at: number, suit: string) => {
+    const k = ramp(at, 0.4);
+    const gone = ramp(10.9, 0.5);
+    if (k <= 0 || gone >= 1) return;
+    const endY = table + 2;
+    const x = Math.round(startX + (slot - startX) * k);
+    const y = Math.round(startY + (endY - startY) * k - Math.sin(k * Math.PI) * 6 + gone * 9);
+    paint(x - 1, y, 7, 6, black);
+    paint(x, y - 1, 5, 8, black);
+    paint(x, y, 5, 6, white);
+    paint(x + 2, y + 1, 1, 4, dim(suit));
+    paint(x + 1, y + 2, 3, 2, dim(suit));
+  };
+
+  // The host's hand fans out from behind his paws, and loses the card he plays.
+  const dealt = (i: number) => ramp(1.5 + i * 0.16, 0.3) - leave;
+  [-10, -5, 0, 5, 10].forEach((dx, i) => {
+    const up = dealt(i);
+    if (up <= 0 || (i === 1 && s > 5.1)) return;
+    const pick = i === 1 ? Math.round(ramp(4.7, 0.3) * 3) : 0;
+    back(hostX + 11 + dx, table - 6 + Math.abs(i - 2) + Math.round((1 - up) * 8) - pick, 6, 9);
+  });
+  [4, 17].forEach((paw) => {
+    paint(hostX + paw + 1, table + 1, 5, 6, black);
+    paint(hostX + paw, table + 2, 7, 4, black);
+    paint(hostX + paw + 1, table + 2, 5, 4, white);
+    paint(hostX + paw + 2, table + 2, 1, 2, black);
+    paint(hostX + paw + 4, table + 2, 1, 2, black);
+  });
+
+  played(6, table - 4, seats[0].slot, seats[0].plays, "#4b93c6");
+  played(22, table - 4, seats[1].slot, seats[1].plays, "#4b93c6");
+  played(hostX + 6, table - 6, 20, 5.1, "#e0a11f");
+
+  // They win the round together.
+  if (cheer) {
+    [[4, 0], [16, 0.3], [30, 0.15], [23, 0.5], [10, 0.6]].forEach(([x, delay], i) => {
+      const k = clamp((s - 5.7 - delay) / 0.6);
+      if (k <= 0 || k >= 1) return;
+      const y = Math.round(table - 17 - (i % 3) * 3 - k * 5);
+      const color = `${light ? "#d63d27" : "#f2c230"}${a(1 - k)}`;
+      paint(x - 1, y, 3, 1, color);
+      paint(x, y - 1, 1, 3, color);
+    });
+  }
+}
+
 const DRAW = {
+  ming: drawMing,
   chat: drawChat,
   candles: drawCandles,
   seismo: drawSeismo,
@@ -1182,7 +1412,7 @@ export function PixelMotif({
     if (!element || !context) return;
     let cols = 0;
     let rows = 0;
-    let t = { chat: 6.8, candles: 12, seismo: 12, shark: 7.2, covey: 4.6, scanner: 4.4 }[motif]; // start mid-story so a still frame reads well
+    let t = { chat: 6.8, candles: 12, seismo: 12, shark: 7.2, covey: 4.6, scanner: 4.4, ming: 6.1 }[motif]; // start mid-story so a still frame reads well
     let speed = 1;
     let targetSpeed = 1;
     const paint: Paint = (x, y, w, h, color) => {

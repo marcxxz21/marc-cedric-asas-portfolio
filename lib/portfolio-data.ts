@@ -109,6 +109,14 @@ export const projects: Project[] = [
     logo: "/images/projects/covey-icon.png"
   },
   {
+    title: "Ming",
+    summary: "Cat-themed card games you play online with friends, each on your own phone",
+    kind: "Games",
+    href: "https://ming-play.vercel.app",
+    live: true,
+    logo: "/images/projects/ming-icon.png"
+  },
+  {
     title: "Brewline Sales Analytics",
     summary: "Airflow pipeline that cleans coffee shop sales data and feeds a dashboard",
     kind: "Retail",
@@ -216,7 +224,7 @@ export type Featured = {
   detail: string;
   meta: string;
   href?: string;
-  motif: "chat" | "candles" | "seismo" | "shark" | "covey" | "scanner";
+  motif: "chat" | "candles" | "seismo" | "shark" | "covey" | "scanner" | "ming";
 } & CardColors & { light: CardColors };
 
 export const featured: Featured[] = [
@@ -290,6 +298,18 @@ export const featured: Featured[] = [
     ink: "#f6f1eb",
     soft: "#c0b5aa",
     light: { palette: ["#f7f2ea", "#eee5d9", "#e0d2c0"], ink: "#2a2320", soft: "#655849" }
+  },
+  {
+    eyebrow: "Live app",
+    title: "Ming",
+    detail: "Card games with friends online. Open a table, send the link and pick a cat.",
+    meta: "JavaScript · Node.js · Supabase",
+    href: "https://ming-play.vercel.app",
+    motif: "ming",
+    palette: ["#5c150d", "#7d1e13", "#a82b1b"],
+    ink: "#fffdf8",
+    soft: "#f2c8bd",
+    light: { palette: ["#fdf4d8", "#fae9b0", "#f4d470"], ink: "#1b1a1e", soft: "#635a38" }
   }
 ];
 

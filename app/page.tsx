@@ -46,7 +46,7 @@ function Stat({ value, label, href }: { value: React.ReactNode; label: string; h
 
 function FeatureCard({ item }: { item: Featured }) {
   // On phones these sit in clear space beside the text instead of behind it.
-  const phoneClass = { candles: "motif-face", shark: "motif-face", covey: "motif-slim", scanner: "motif-face" }[item.motif as string] ?? "";
+  const phoneClass = { candles: "motif-face", shark: "motif-face", covey: "motif-slim", scanner: "motif-face", ming: "motif-face motif-host" }[item.motif as string] ?? "";
   const { light } = item;
   const style = {
     "--dark-bg": item.palette[0],
@@ -66,7 +66,7 @@ function FeatureCard({ item }: { item: Featured }) {
         lightInk={light.ink}
         motif={item.motif}
       />
-      <div className={`relative max-w-[56%] max-sm:max-w-none ${item.motif === "candles" || item.motif === "scanner" ? "max-sm:pr-28" : phoneClass ? "max-sm:pr-24" : item.href ? "max-sm:pr-7" : ""}`}>
+      <div className={`relative max-w-[56%] max-sm:max-w-none ${["candles", "scanner", "ming"].includes(item.motif) ? "max-sm:pr-28" : phoneClass ? "max-sm:pr-24" : item.href ? "max-sm:pr-7" : ""}`}>
         <p className="text-xs text-[var(--f-soft)]">{item.eyebrow}</p>
         <h3 className="mt-1.5 text-[17px] font-medium tracking-tight">{item.title}</h3>
         <p className="mt-1 text-[13px] leading-5 text-[var(--f-soft)]">{item.detail}</p>
@@ -75,7 +75,7 @@ function FeatureCard({ item }: { item: Featured }) {
       {item.href ? (
         // On phones a face fills the right side, so its arrow moves up to the corner.
         <ArrowRight
-          className={`feature-arrow absolute right-5 top-1/2 -translate-y-1/2 ${phoneClass === "motif-face" ? "max-sm:top-5" : ""}`}
+          className={`feature-arrow absolute right-5 top-1/2 -translate-y-1/2 ${phoneClass.startsWith("motif-face") ? "max-sm:top-5" : ""}`}
           size={16}
         />
       ) : null}
